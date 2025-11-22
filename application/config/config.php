@@ -23,8 +23,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
- $config['base_url'] = 'http://localhost/Timers_Academy/';
-// $config['base_url'] = 'https://hpclsparesportal.in/Timersacademy/';
+$config['base_url'] = 'http://localhost/Timers_Academy/';
+// $config['base_url'] = 'https://hpclsparesportal.in/Timers_Academy/';
 // $config['base_url'] = 'https://hpclsparesportal.in/timersacademy-1/';
 $config['index_page'] = '';
 $config['uri_protocol']    = 'REQUEST_URI';   // make sure it's REQUEST_URI

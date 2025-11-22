@@ -129,10 +129,10 @@
         <div class="text-subtle small" id="emailHd"><?php echo htmlspecialchars($s['email'] ?: '—'); ?></div>
 
         <div class="mt-2 chips-row" id="chipRow">
-          <span class="chip"><i class="bi bi-people"></i>Batch: <?php echo htmlspecialchars($s['batch_name'] ?: '—'); ?></span>
+          <!-- <span class="chip"><i class="bi bi-people"></i>Batch: <?php echo htmlspecialchars($s['batch_name'] ?: '—'); ?></span>
           <span class="chip"><i class="bi bi-rocket-takeoff"></i><?php echo htmlspecialchars($s['student_progress_category'] ?: 'Beginner'); ?></span>
           <span class="chip"><i class="bi bi-collection"></i><?php echo htmlspecialchars($s['category'] ?: 'Category —'); ?></span>
-          <?php if(!empty($s['contact'])): ?><span class="chip"><i class="bi bi-telephone"></i><?php echo htmlspecialchars($s['contact']); ?></span><?php endif; ?>
+          <?php if(!empty($s['contact'])): ?><span class="chip"><i class="bi bi-telephone"></i><?php echo htmlspecialchars($s['contact']); ?></span><?php endif; ?> -->
         </div>
       </div>
 
@@ -191,7 +191,7 @@
         <div class="label">Tenure</div>
         <div class="h5 mb-0" id="tenureVal">—</div>
         <small class="text-subtle d-block">Start: <?php echo $join ?: '—'; ?></small>
-        <small class="text-subtle">End: <?php echo $end ?: '—'; ?></small>
+        <!-- <small class="text-subtle">End: <?php echo $end ?: '—'; ?></small> -->
       </div>
     </div>
   </div>
@@ -210,7 +210,7 @@
         </div>
         <hr class="my-3">
         <div id="attGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px;"></div>
-        <div class="mt-2 small text-subtle">Tap a date to toggle present/absent (front-end demo).</div>
+        <!-- <div class="mt-2 small text-subtle">Tap a date to toggle present/absent (front-end demo).</div> -->
       </div>
     </div>
 
@@ -219,7 +219,7 @@
       <div class="card-lite p-3">
         <div class="d-flex align-items-center justify-content-between">
           <h5 class="section-title mb-0"><i class="bi bi-cash-coin me-2" style="color:var(--accent)"></i>Fee History</h5>
-          <a href="<?php echo base_url('superadmin/student_fee_history/'.$s['id']); ?>" class="btn btn-ghost btn-sm">View All</a>
+          <!-- <a href="<?php echo base_url('superadmin/student_fee_history/'.$s['id']); ?>" class="btn btn-ghost btn-sm">View All</a> -->
         </div>
         <hr class="my-3">
         <div class="chart-box"><canvas id="feeChart"></canvas></div>
@@ -250,12 +250,12 @@
 </div>
 
         </div>
-        <div class="h-card">
+        <!-- <div class="h-card">
           <h6><i class="bi bi-mortarboard" style="color:var(--accent)"></i> Academics</h6>
           <div class="rowline"><span class="label-min">Level</span><span class="value-min"><?php echo htmlspecialchars($s['student_progress_category'] ?: '—'); ?></span></div>
           <div class="rowline"><span class="label-min">Category</span><span class="value-min"><?php echo htmlspecialchars($s['category'] ?: '—'); ?></span></div>
           <div class="rowline"><span class="label-min">Batch</span><span class="value-min"><?php echo htmlspecialchars($s['batch_name'] ?: '—'); ?></span></div>
-        </div>
+        </div> -->
         <div class="h-card">
           <h6><i class="bi bi-journal-check" style="color:var(--accent)"></i> Admission</h6>
           <div class="rowline"><span class="label-min">Status</span><span class="value-min"><?php echo htmlspecialchars($s['status'] ?: '—'); ?></span></div>

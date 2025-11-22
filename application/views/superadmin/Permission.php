@@ -226,9 +226,12 @@
                                     <div class="px-4 pt-4 pb-2">
                                         <h5 class="center-name mb-1">
                                             <i class="fa fa-building text-danger me-2"></i>
-                                            <?= $center['name']; ?>
+                                            <?= $center['venue_name']; ?> <!-- Changed from 'name' to 'venue_name' -->
                                         </h5>
-                                        <p class="text-muted small mb-0">Manage permissions for this center</p>
+                                        <p class="text-muted small mb-0">Manage permissions for <?= $center['venue_name']; ?></p>
+                                        <?php if (isset($center['location'])): ?>
+                                            <p class="text-muted small mb-0">Location: <?= $center['location']; ?></p>
+                                        <?php endif; ?>
                                     </div>
 
                                     <form method="post" action="<?= base_url('superadmin/save_permissions/' . $center['id']) ?>" class="center-form">
@@ -250,15 +253,8 @@
                                         </div>
 
                                         <div class="toggle-all-container d-flex justify-content-between align-items-center">
-                                            <!-- <div class="form-check form-switch">
-                                                    <input class="form-check-input center-toggle" type="checkbox"
-                                                        id="toggle-<?= $center['id'] ?>" data-center="<?= $center['id'] ?>">
-                                                    <label class="form-check-label small" for="toggle-<?= $center['id'] ?>">
-                                                        Toggle all for <?= $center['name'] ?>
-                                                    </label>
-                                                </div>  -->
                                             <button type="submit" class="btn btn-sm btn-danger save-btn">
-                                                <i class="fa fa-save me-1"></i>Save Center
+                                                <i class="fa fa-save me-1"></i>Save Venue Permissions
                                             </button>
                                         </div>
                                     </form>
@@ -407,7 +403,7 @@
                     }
                 });
 
-                // Show the center if either the center name or any module matches
+                // Show the venue if either the venue name or any module matches
                 if (centerName.includes(query) || anyModuleMatch) {
                     center.style.display = '';
                 } else {

@@ -1,405 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>Member Registration</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap & Font Awesome -->
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="icon" type="image/jpg" sizes="32x32" href="<?php echo base_url('assets\Images\timeersbadmintonacademy_logo.jpg'); ?>">
-
+    <link rel="icon" type="image/jpg" sizes="32x32" href="<?php echo base_url('assets/Images/timeersbadmintonacademy_logo.jpg'); ?>">
     <style>
-        :root {
-            --accent: #ff4040;
-            /* Primary brand red */
-            --accent-dark: #470000;
-            /* Deep maroon for depth and contrast */
-            --muted: #f4f6f8;
-            /* Soft background gray */
-            --text-dark: #111111;
-            /* Default text color */
-            --text-light: #ffffff;
-            /* Light text for dark backgrounds */
-        }
-
-        body {
-            background-color: var(--muted) !important;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial !important;
-            overflow-x: hidden;
-        }
-
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 250px;
-            background-color: #333;
-            color: white;
-            padding-top: 20px;
-            z-index: 1000;
-        }
-
-        .sidebar.minimized {
-            width: 60px;
-        }
-
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 250px;
-            right: 0;
-            color: white;
-            padding: 10px;
-            transition: left 0.3s ease-in-out, width 0.3s ease-in-out;
-            background: white;
-            z-index: 999;
-        }
-
-        .navbar.sidebar-minimized {
-            left: 60px;
-        }
-
-        .content-wrapper {
-            margin-left: 250px;
-            padding: 10px 20px 20px 20px;
-            transition: margin-left 0.3s ease-in-out;
-        }
-
-        .content-wrapper.minimized {
-            margin-left: 60px;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) !important;
-            color: var(--text-light) !important;
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
-        }
-
-        .form-control.is-invalid {
-            border-color: var(--accent);
-        }
-
-        .invalid-feedback {
-            color: var(--accent);
-            display: block;
-        }
-
-        label {
-            font-weight: 500;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) !important;
-            border: none !important;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.9;
-        }
-
-        /* Make all Font Awesome icons red */
-        i.fas,
-        i.far,
-        i.fab {
-            color: var(--accent) !important;
-        }
-
-        /* Keep trash icons their default color */
-        .btn .fa-trash {
-            color: inherit !important;
-        }
-
-        .nav-tabs .nav-link {
-            color: var(--text-dark);
-            font-weight: 500;
-
-        }
-
-        .nav-tabs .nav-link.active {
-            color: var(--accent);
-            border-bottom: 3px solid var(--accent);
-        }
-
-        .court-slot-block,
-        .plan-block,
-        .facility-block {
-            border: 2px solid var(--accent);
-            border-radius: 12px;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            background: #fff;
-            box-shadow: 0 4px 12px rgba(255, 64, 64, 0.15);
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-            flex: 1 1 22%;
-            box-sizing: border-box;
-            cursor: pointer;
-        }
-
-        .court-slot-block:hover,
-        .plan-block:hover,
-        .facility-block:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 6px 20px rgba(255, 64, 64, 0.25);
-            border-color: #ff0000;
-        }
-
-        .court-slot-block h5,
-        .plan-block h5,
-        .facility-block h5 {
-            font-size: 1.05rem;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--accent);
-        }
-
-        .court-slot-block h5 small,
-        .plan-block h5 small,
-        .facility-block h5 small {
-            color: #555;
-            font-weight: 400;
-        }
-
-        .court-slot-block p,
-        .plan-block p,
-        .facility-block p {
-            font-size: 0.9rem;
-            color: #333;
-        }
-
-        #courtSlotsView,
-        #facilityPreview,
-        #slotPreview,
-        #planPreview,
-        #planSelection,
-        #facilitySelection {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .slot-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .slot-box,
-        .plan-box,
-        .facility-box {
-            min-width: 80px;
-            padding: 6px 12px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #e6ffe6, #ccffcc);
-            border: 1px solid #28a745;
-            font-size: 0.85rem;
-            color: #2c3e50;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .slot-box:hover,
-        .plan-box:hover,
-        .facility-box:hover {
-            background: linear-gradient(135deg, #ccffcc, #b2f2b2);
-            transform: scale(1.05);
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .slot-box.selected,
-        .plan-box.selected,
-        .facility-box.selected {
-            background: linear-gradient(135deg, #ffcccc, #ff9999);
-            border: 1px solid var(--accent);
-        }
-
-        .plan-block.selected,
-        .facility-block.selected {
-            background: linear-gradient(135deg, #fff5f5, #ffe6e6);
-            border: 2px solid var(--accent-dark);
-        }
-
-        .payment-summary {
-            background-color: var(--muted);
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 20px;
-        }
-
-        .payment-summary .row {
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .payment-summary .total {
-            font-weight: bold;
-            font-size: 1.1rem;
-            color: var(--accent);
-        }
-
-        .installment-details {
-            background-color: #fff;
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 15px;
-            border: 1px solid #ddd;
-            display: none;
-        }
-
-        .installment-table {
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        .installment-table th {
-            background-color: var(--muted);
-            padding: 8px;
-            text-align: left;
-        }
-
-        .installment-table td {
-            padding: 8px;
-            border-bottom: 1px solid #eee;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                left: -250px;
-            }
-
-            .sidebar.active {
-                left: 0;
-            }
-
-            .navbar {
-                left: 0;
-            }
-
-            .content-wrapper {
-                margin-left: 0;
-            }
-
-            .court-slot-block,
-            .plan-block,
-            .facility-block {
-                flex: 1 1 100%;
-            }
-        }
+        :root { --accent: #ff4040; --accent-dark: #470000; --muted: #f4f6f8; --text-dark: #111111; --text-light: #ffffff; }
+        body { background-color: var(--muted) !important; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial !important; overflow-x: hidden; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 250px; background-color: #333; color: white; padding-top: 20px; z-index: 1000; }
+        .sidebar.minimized { width: 60px; }
+        .navbar { position: fixed; top: 0; left: 250px; right: 0; padding: 10px; transition: left 0.3s ease-in-out, width 0.3s ease-in-out; background: white; z-index: 999; }
+        .navbar.sidebar-minimized { left: 60px; }
+        .content-wrapper { margin-left: 250px; padding: 10px 20px 20px 20px; transition: margin-left 0.3s ease-in-out; }
+        .content-wrapper.minimized { margin-left: 60px; }
+        .card { border: none; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); border-radius: 10px; }
+        .card-header { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) !important; color: var(--text-light) !important; border-top-left-radius: 10px; border-top-right-radius: 10px; }
+        .form-control.is-invalid { border-color: var(--accent); }
+        .invalid-feedback { color: var(--accent); display: block; }
+        label { font-weight: 500; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) !important; border: none !important; }
+        .btn-primary:hover { opacity: 0.9; }
+        i.fas, i.far, i.fab { color: var(--accent) !important; }
+        .nav-tabs .nav-link { color: var(--text-dark); font-weight: 500; }
+        .nav-tabs .nav-link.active { color: var(--accent); border-bottom: 3px solid var(--accent); }
+        .court-slot-block, .plan-block, .facility-block { border: 2px solid var(--accent); border-radius: 12px; padding: 15px 20px; margin-bottom: 15px; background: #fff; box-shadow: 0 4px 12px rgba(255, 64, 64, 0.15); transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; flex: 1 1 22%; box-sizing: border-box; cursor: pointer; }
+        .court-slot-block:hover, .plan-block:hover, .facility-block:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(255, 64, 64, 0.25); border-color: #ff0000; }
+        .court-slot-block h5, .plan-block h5, .facility-block h5 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
+        .court-slot-block h5 small, .plan-block h5 small, .facility-block h5 small { color: #555; font-weight: 400; }
+        .court-slot-block p, .plan-block p, .facility-block p { font-size: 0.9rem; color: #333; }
+        #courtSlotsView, #facilityPreview, #slotPreview, #planPreview, #planSelection, #facilitySelection { display: flex; flex-wrap: wrap; gap: 15px; }
+        .slot-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .slot-box, .plan-box, .facility-box { min-width: 80px; padding: 6px 12px; border-radius: 8px; background: linear-gradient(135deg, #e6ffe6, #ccffcc); border: 1px solid #28a745; font-size: 0.85rem; color: #2c3e50; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .slot-box:hover, .plan-box:hover, .facility-box:hover { background: linear-gradient(135deg, #ccffcc, #b2f2b2); transform: scale(1.05); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); }
+        .slot-box.selected, .plan-box.selected, .facility-box.selected { background: linear-gradient(135deg, #ffcccc, #ff9999); border: 1px solid var(--accent); }
+        .plan-block.selected, .facility-block.selected { background: linear-gradient(135deg, #fff5f5, #ffe6e6); border: 2px solid var(--accent-dark); }
+        .payment-summary { background-color: var(--muted); border-radius: 8px; padding: 15px; margin-top: 20px; }
+        .payment-summary .row { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+        .payment-summary .total { font-weight: bold; font-size: 1.1rem; color: var(--accent); }
+        .installment-details { background-color: #fff; border-radius: 8px; padding: 15px; margin-top: 15px; border: 1px solid #ddd; display: none; }
+        .installment-table { width: 100%; margin-top: 10px; }
+        .installment-table th { background-color: var(--muted); padding: 8px; text-align: left; }
+        .installment-table td { padding: 8px; border-bottom: 1px solid #eee; }
+        .member-type-toggle { display: flex; margin-bottom: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+        .member-type-toggle button { flex: 1; padding: 12px 20px; border: none; background-color: #f8f9fa; font-weight: 500; transition: all 0.3s; }
+        .member-type-toggle button.active { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; }
+        .member-type-toggle button:first-child { border-right: 1px solid #ddd; }
+        .group-member-section { display: none; margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9; }
+        .group-member-row { background-color: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); border-left: 4px solid var(--accent); }
+        .facility-card { transition: all 0.3s ease; cursor: pointer; border-radius: 10px; }
+        .facility-card:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); }
+        .facility-card.selected { border: 2px solid #007bff !important; background-color: #f8f9ff; }
+        .group-member-row h6 { color: var(--accent); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .selected { border: 2px solid #007bff; background: #e9f5ff; }
+        .installment-details { margin-top: 20px; display: none; }
+        .installment-table { width: 100%; border-collapse: collapse; }
+        .installment-table th, .installment-table td { border: 1px solid #ddd; padding: 8px; }
+        .payment-summary .row { padding: 5px 0; }
+        .payment-summary .total { font-weight: bold; border-top: 2px solid #000; margin-top: 10px; }
+        .remove-member { background-color: white; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .add-member-btn { margin-top: 10px; }
+        .member-facility-row { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid #007bff; }
+        .assign-block { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        @media (max-width: 768px) { .sidebar { left: -250px; } .sidebar.active { left: 0; } .navbar { left: 0; } .content-wrapper { margin-left: 0; } .court-slot-block, .plan-block, .facility-block { flex: 1 1 100%; } }
     </style>
 </head>
-
 <body>
-    <!-- Sidebar -->
     <?php $this->load->view('superadmin/Include/Sidebar') ?>
-    <!-- Navbar -->
     <?php $this->load->view('superadmin/Include/Navbar') ?>
-    <!-- Main Content -->
     <div class="content-wrapper" id="contentWrapper">
         <div class="container-fluid mt-4">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0"><i class="fas fa-user-plus mr-2"></i> Member Registration</h4>
+                    <h4 class="mb-0">Member Registration</h4>
                 </div>
                 <div class="card-body">
-                    <!-- Personal Details -->
-                    <h5 class="mb-3"><i class="fas fa-user mr-2 text-primary"></i>Personal Details</h5>
+                    <div class="member-type-toggle">
+                        <button type="button" class="active" id="individualBtn">Individual Registration</button>
+                        <button type="button" id="groupBtn">Group Registration</button>
+                    </div>
+                    <h5 class="mb-3">Personal Details</h5>
                     <form id="memberForm">
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="memberName" placeholder="Enter Full Name" required>
-                                <div class="invalid-feedback">Please enter member name.</div>
+                        <div id="individualForm">
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="memberName" name="name" placeholder="Enter Full Name">
+                                    <div class="invalid-feedback">Please enter member name.</div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Gender <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="memberGender" name="gender">
+                                        <option value="" selected disabled>Select Gender</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select gender.</div>
+                                </div>
                             </div>
-                            <div class="form-group col-md-6">
-                                <label>Gender <span class="text-danger">*</span></label>
-                                <select class="form-control" id="memberGender" required>
-                                    <option value="" selected disabled>Select Gender</option>
-                                    <option>Male</option>
-                                    <option>Female</option>
-                                    <option>Other</option>
-                                </select>
-                                <div class="invalid-feedback">Please select gender.</div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="memberEmail" name="email" placeholder="Enter Email Address">
+                                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Phone Number <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="memberPhone" name="phone" placeholder="Enter 10-digit Phone Number" pattern="[0-9]{10}" maxlength="10" minlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10);">
+                                    <div class="invalid-feedback">Please enter a valid phone number.</div>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Email <span class="text-danger">*</span></label>
-                                <input type="email" class="form-control" id="memberEmail" placeholder="Enter Email Address" required>
-                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Date of Birth <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="memberDOB" name="dob">
+                                    <div class="invalid-feedback">Please select date of birth.</div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Blood Group</label>
+                                    <select class="form-control" id="memberBloodGroup" name="blood_group">
+                                        <option value="" selected disabled>Select Blood Group</option>
+                                        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="form-group col-md-6">
-                                <label>Phone Number <span class="text-danger">*</span></label>
-                                <input type="tel" class="form-control" id="memberPhone" placeholder="Enter Phone Number" required>
-                                <div class="invalid-feedback">Please enter a valid phone number.</div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Address <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="memberAddress" name="address" rows="3" placeholder="Enter Full Address"></textarea>
+                                    <div class="invalid-feedback">Please enter address.</div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Alternate Mobile Number</label>
+                                    <input type="tel" class="form-control" id="memberAltPhone" name="alt_phone" placeholder="Enter Alternate Phone Number"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g, '').slice(0,10);">
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Date of Birth <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="memberDOB" required>
-                                <div class="invalid-feedback">Please select date of birth.</div>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label>Blood Group</label>
-                                <select class="form-control" id="memberBloodGroup">
-                                    <option value="" selected disabled>Select Blood Group</option>
-                                    <option>A+</option>
-                                    <option>A-</option>
-                                    <option>B+</option>
-                                    <option>B-</option>
-                                    <option>AB+</option>
-                                    <option>AB-</option>
-                                    <option>O+</option>
-                                    <option>O-</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Address <span class="text-danger">*</span></label>
-                                <textarea class="form-control" id="memberAddress" rows="3" placeholder="Enter Full Address" required></textarea>
-                                <div class="invalid-feedback">Please enter address.</div>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label>Alternate Mobile Number</label>
-                                <input type="tel" class="form-control" id="memberAltPhone" placeholder="Enter Alternate Phone Number">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Joining Date <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="memberJoiningDate" required>
-                                <div class="invalid-feedback">Please select joining date.</div>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label>Upload Document</label>
-                                <div class="custom-file">
-                                    <input type="file" class="custom-file-input" id="documentUpload">
-                                    <label class="custom-file-label" for="documentUpload">Choose file</label>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Joining Date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="memberJoiningDate" name="joining_date">
+                                    <div class="invalid-feedback">Please select joining date.</div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Upload Document</label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="documentUpload" name="document">
+                                        <label class="custom-file-label" for="documentUpload">Choose file</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
+                        <div id="groupForm" class="group-member-section">
+                            <h5 class="mb-3">Group Members</h5>
+                            <div id="groupMembersContainer"></div>
+                            <button type="button" class="btn btn-outline-primary add-member-btn" id="addMemberBtn">Add Another Member</button>
+                        </div>
                         <hr>
-
-                        <!-- Tabs for Subscription, Facility, Payment -->
                         <ul class="nav nav-tabs" id="memberTabs" role="tablist">
                             <li class="nav-item">
                                 <a class="nav-link active" id="subscription-tab" data-toggle="tab" href="#subscription" role="tab">Subscription</a>
@@ -411,117 +173,101 @@
                                 <a class="nav-link" id="payment-tab" data-toggle="tab" href="#payment" role="tab">Payment Details</a>
                             </li>
                         </ul>
-
                         <div class="tab-content p-3 border border-top-0" id="memberTabsContent">
-                            <!-- Subscription Tab -->
                             <div class="tab-pane fade show active" id="subscription" role="tabpanel">
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
                                         <label>Select Center <span class="text-danger">*</span></label>
-                                        <select class="form-control" id="centerSelect" required>
+                                        <select class="form-control" id="centerSelect" name="venue_id">
                                             <option value="" selected disabled>Select Center</option>
-                                            <option>ABC Sports Arena - Pune</option>
-                                            <option>XYZ Fitness Center - Mumbai</option>
-                                            <option>PQR Gym - Delhi</option>
                                         </select>
                                         <div class="invalid-feedback">Please select a center.</div>
                                     </div>
                                 </div>
-
                                 <div id="slotSelection" class="mt-4" style="display: none;">
-                                    <h6>Available Slots</h6>
-                                    <div id="courtSlotsView" class="mt-3">
-                                        <!-- Dynamic slot content will appear here -->
-                                    </div>
-                                    <div class="invalid-feedback" id="slotError" style="display: none;">Please select a time slot.</div>
-
-                                    <div class="form-row mt-4">
+                                    <div class="form-row">
                                         <div class="form-group col-md-6">
-                                            <label>Select Category <span class="text-danger">*</span></label>
-                                            <select class="form-control" id="categorySelect" required>
-                                                <option value="" selected disabled>Select Category</option>
-                                                <option>Regular</option>
-                                                <option>Premium</option>
-                                                <option>VIP</option>
+                                            <label>Choose Court <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="courtSelect" name="court_id">
+                                                <option value="" selected disabled>Select Court</option>
                                             </select>
-                                            <div class="invalid-feedback">Please select a category.</div>
+                                            <div class="invalid-feedback">Please select a court.</div>
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label>Choose Slot <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="slotSelect" name="slot_id">
+                                                <option value="" selected disabled>Select Slot</option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select a slot.</div>
                                         </div>
                                     </div>
-
                                     <div id="planSelection" class="mt-4" style="display: none;">
                                         <h6>Available Plans</h6>
-                                        <div id="planPreview" class="mt-3">
-                                            <!-- Dynamic plan content will appear here -->
-                                        </div>
+                                        <div id="planPreview" class="mt-3"></div>
                                         <div class="invalid-feedback" id="planError" style="display: none;">Please select a plan.</div>
-
                                         <div class="form-row mt-4">
                                             <div class="form-group col-md-4">
                                                 <label>Plan Start Date <span class="text-danger">*</span></label>
-                                                <input type="date" class="form-control" id="planStartDate" required>
+                                                <input type="date" class="form-control" id="planStartDate" name="plan_start_date">
                                                 <div class="invalid-feedback">Please select plan start date.</div>
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label>Plan End Date <span class="text-danger">*</span></label>
-                                                <input type="date" class="form-control" id="planEndDate" readonly required>
+                                                <input type="date" class="form-control" id="planEndDate" name="plan_end_date">
                                                 <div class="invalid-feedback">Please select plan start date first.</div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Facility Details Tab -->
                             <div class="tab-pane fade" id="facility" role="tabpanel">
                                 <div id="facilitySelection">
                                     <h6>Available Facilities</h6>
-                                    <div id="facilityPreview" class="mt-3">
-                                        <!-- Dynamic facility content will appear here -->
+                                    <div id="facilityLoader" class="text-center mt-3" style="display: none;">
+                                        <div class="spinner-border text-primary" role="status"></div>
+                                        <p class="mt-2">Loading facilities...</p>
+                                    </div>
+                                    <div id="facilityPreview" class="mt-3 row"></div>
+                                    <div id="groupFacilityAssignments" class="mt-4" style="display: none;">
+                                        <h6>Assign Facilities to Group Members</h6>
+                                        <div id="groupFacilityAssignmentsContainer"></div>
                                     </div>
                                     <div class="invalid-feedback" id="facilityError" style="display: none;">Please select a facility.</div>
                                 </div>
-
-                                <div class="form-row mt-4">
+                                <div id="individualFacilityDates" class="form-row mt-4">
                                     <div class="form-group col-md-4">
                                         <label>Facility Start Date <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control" id="facilityStartDate" required>
+                                        <input type="date" class="form-control" id="facilityStartDate" name="facility_start_date">
                                         <div class="invalid-feedback">Please select facility start date.</div>
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label>Facility End Date <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control" id="facilityEndDate" required>
+                                        <input type="date" class="form-control" id="facilityEndDate" name="facility_end_date">
                                         <div class="invalid-feedback">Please select facility end date.</div>
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Rent</label>
-                                        <input type="text" class="form-control" id="facilityRent" readonly>
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Payment Details Tab -->
                             <div class="tab-pane fade" id="payment" role="tabpanel">
                                 <h6 class="mb-3">Invoice Details</h6>
                                 <div class="form-row">
                                     <div class="form-group col-md-4">
                                         <label>Date</label>
-                                        <input type="text" class="form-control" id="invoiceDate" readonly>
+                                        <input type="text" class="form-control" id="invoiceDate" name="invoice_date" readonly>
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label>Invoice ID</label>
-                                        <input type="text" class="form-control" id="invoiceId" readonly>
+                                        <input type="text" class="form-control" id="invoiceId" name="invoice_id" readonly>
                                     </div>
                                 </div>
-
                                 <h6 class="mt-4 mb-3">Payment Details</h6>
                                 <div class="form-row">
                                     <div class="form-group col-md-4">
                                         <label>Discount (%)</label>
-                                        <input type="number" class="form-control" id="discountPercent" min="0" max="100" value="0">
+                                        <input type="number" class="form-control" id="discountPercent" name="discount_percent" min="0" max="100" value="0">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label>Payment Type <span class="text-danger">*</span></label>
-                                        <select class="form-control" id="paymentType" required>
+                                        <select class="form-control" id="paymentType" name="payment_type">
                                             <option value="" selected disabled>Select Payment Type</option>
                                             <option>Full Payment</option>
                                             <option>Installment</option>
@@ -529,8 +275,6 @@
                                         <div class="invalid-feedback">Please select payment type.</div>
                                     </div>
                                 </div>
-
-                                <!-- Installment Details Section -->
                                 <div class="installment-details" id="installmentDetails">
                                     <h6>Installment Plan</h6>
                                     <table class="installment-table">
@@ -539,45 +283,25 @@
                                                 <th>Installment</th>
                                                 <th>Amount</th>
                                                 <th>Due Date</th>
-                                                <!-- <th>Status</th> -->
                                             </tr>
                                         </thead>
-                                        <tbody id="installmentTableBody">
-                                            <!-- Installment rows will be added here dynamically -->
-                                        </tbody>
+                                        <tbody id="installmentTableBody"></tbody>
                                     </table>
                                 </div>
-
                                 <div class="payment-summary">
                                     <h6>Payment Summary</h6>
-                                    <div class="row">
-                                        <div class="col-8">Plan Fees</div>
-                                        <div class="col-4 text-right">₹ <span id="planFees">0</span></div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-8">Facility Fee</div>
-                                        <div class="col-4 text-right">₹ <span id="facilityFees">0</span></div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-8">Discount</div>
-                                        <div class="col-4 text-right">₹ <span id="discountAmount">0</span></div>
-                                    </div>
-                                    <div class="row total">
-                                        <div class="col-8">Total Amount</div>
-                                        <div class="col-4 text-right">₹ <span id="totalAmount">0</span></div>
-                                    </div>
+                                    <div class="row"><div class="col-8">Plan Fees</div><div class="col-4 text-right">₹ <span id="planFees">0</span></div></div>
+                                    <div class="row"><div class="col-8">Facility Fee</div><div class="col-4 text-right">₹ <span id="facilityFees">0</span></div></div>
+                                    <div class="row"><div class="col-8">Discount</div><div class="col-4 text-right">₹ <span id="discountAmount">0</span></div></div>
+                                    <div class="row mt-2"><div class="col-8"><strong>Subtotal</strong></div><div class="col-4 text-right"><strong>₹ <span id="subtotal">0</span></strong></div></div>
+                                    <div class="row mt-2 total"><div class="col-8"><strong>Total Amount</strong></div><div class="col-4 text-right"><strong>₹ <span id="totalAmount">0</span></strong></div></div>
                                 </div>
-
                                 <div class="d-flex justify-content-end mt-4">
-                                    <button type="button" class="btn btn-primary" id="addPaymentBtn">
-                                        <i class="fas fa-plus mr-2"></i> Add Payment
-                                    </button>
+                                    <button type="button" class="btn btn-primary" id="addPaymentBtn">Add Payment</button>
                                 </div>
                             </div>
                         </div>
-
                         <hr>
-
                         <div class="d-flex justify-content-end">
                             <button type="reset" class="btn btn-secondary mr-2">Cancel</button>
                             <button type="submit" class="btn btn-primary">Save Member</button>
@@ -587,577 +311,504 @@
             </div>
         </div>
     </div>
-
-    <!-- Scripts -->
+    <input type="hidden" id="selectedFacilities" name="selected_facilities">
+    <input type="hidden" id="facilityRent" name="facility_rent">
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
+    <!-- SweetAlert2 with Fallback -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"
+            integrity="sha256-6SZlF5pJZYkRJ4DwJwJseeaSyZfAPXgBlQlQNQYcFQ="
+            crossorigin="anonymous"
+            onerror="loadSweetAlertFallback()"></script>
+    <script>
+        function loadSweetAlertFallback() {
+            console.warn("SweetAlert2 CDN failed, loading local fallback");
+            const script = document.createElement('script');
+            script.src = "<?php echo base_url('assets/js/sweetalert2.all.min.js'); ?>";
+            script.onload = () => console.log("SweetAlert2 fallback loaded");
+            document.head.appendChild(script);
+        }
+    </script>
     <script>
         $(document).ready(function() {
-            // Sidebar toggle functionality
-            $('#toggleSidebar').on('click', function() {
-                $('.sidebar').toggleClass('minimized');
-                $('.navbar').toggleClass('sidebar-minimized');
-                $('#contentWrapper').toggleClass('minimized');
-            });
+            // Test SweetAlert2
+            window.testSweetAlert = function() {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'SweetAlert2 Test',
+                    text: 'SweetAlert2 is working!',
+                    timer: 2000
+                });
+            };
 
-            // Set current date for invoice
-            const today = new Date();
-            const formattedDate = today.toISOString().split('T')[0];
-            $('#invoiceDate').val(formattedDate);
-
-            // Generate invoice ID
-            function generateInvoiceId() {
-                const timestamp = today.getTime();
-                const random = Math.floor(Math.random() * 1000);
-                return `INV-${timestamp}-${random}`;
+            console.log("SweetAlert2 Loaded:", typeof Swal);
+            if (typeof Swal === 'undefined') {
+                alert("FATAL: SweetAlert2 failed to load! Check CDN or internet.");
+                return;
             }
 
-            $('#invoiceId').val(generateInvoiceId());
+            let allVenues = [];
+            let selectedPlanFees = 0;
+            let selectedFacilityFees = 0;
+            let discountPercent = 0;
+            let groupMemberCount = 1;
+            let memberCount = 0;
+            window.activeAssignMemberId = null;
+            window.currentFacilities = [];
+            const urlParams = new URLSearchParams(window.location.search);
+            const memberId = urlParams.get('member_id');
+            let isEditMode = !!memberId;
 
-            // Center selection - show slots
-            $('#centerSelect').on('change', function() {
-                if ($(this).val()) {
-                    $('#slotSelection').show();
-                    renderCourtSlots();
-                    $(this).removeClass('is-invalid');
-                } else {
-                    $('#slotSelection').hide();
-                    $('#planSelection').hide();
-                }
-            });
-
-            // Category selection - show plans
-            $('#categorySelect').on('change', function() {
-                if ($(this).val()) {
-                    $('#planSelection').show();
-                    renderPlans();
-                    $(this).removeClass('is-invalid');
-                } else {
-                    $('#planSelection').hide();
-                }
-            });
-
-            // Plan start date change - calculate end date
-            $('#planStartDate').on('change', function() {
-                const selectedPlan = $('.plan-block.selected');
-                if (selectedPlan.length > 0) {
-                    const duration = selectedPlan.data('duration');
-                    const period = selectedPlan.data('period');
-                    const startDate = new Date($(this).val());
-
-                    if (startDate && duration) {
-                        const endDate = new Date(startDate);
-
-                        if (period === 'Month') {
-                            endDate.setMonth(endDate.getMonth() + parseInt(duration));
-                        } else if (period === 'Week') {
-                            endDate.setDate(endDate.getDate() + (parseInt(duration) * 7));
-                        } else if (period === 'Year') {
-                            endDate.setFullYear(endDate.getFullYear() + parseInt(duration));
-                        }
-
-                        $('#planEndDate').val(endDate.toISOString().split('T')[0]);
-                        $(this).removeClass('is-invalid');
+            // EDIT MODE: Auto-load member
+            if (isEditMode) {
+                document.title = "Edit Member #" + memberId;
+                $("#individualBtn").click();
+                $.post("<?php echo base_url('MemberController/getMember'); ?>", JSON.stringify({ member_id: memberId }), function(res) {
+                    if (res.status === "success") {
+                        const m = res.data;
+                        $("#memberName").val(m.name);
+                        $("#memberGender").val(m.gender);
+                        $("#memberEmail").val(m.email);
+                        $("#memberPhone").val(m.phone);
+                        $("#memberDOB").val(m.dob);
+                        $("#memberBloodGroup").val(m.blood_group);
+                        $("#memberAddress").val(m.address);
+                        $("#memberAltPhone").val(m.alt_phone);
+                        $("#memberJoiningDate").val(m.joining_date);
+                        $("#centerSelect").val(m.venue_id).trigger("change");
+                        setTimeout(() => {
+                            $("#courtSelect").val(m.court_id);
+                            $("#slotSelect").val(m.slot_id).trigger("change");
+                        }, 500);
+                        setTimeout(() => {
+                            $(`input[name='plan_id'][value='${m.plan_id}']`).prop("checked", true).trigger("change");
+                            $("#planStartDate").val(m.plan_start_date);
+                            $("#planEndDate").val(m.plan_end_date);
+                        }, 1000);
+                        setTimeout(() => {
+                            m.facilities.forEach(f => $(`.facility-card[data-id='${f.facility_id}']`).click());
+                            $("#facilityStartDate").val(m.facilities[0]?.facility_start_date);
+                            $("#facilityEndDate").val(m.facilities[0]?.facility_end_date);
+                        }, 1500);
+                        $("#discountPercent").val(m.discount_percent);
+                        $("#paymentType").val(m.payment_type).trigger("change");
+                        $("#invoiceId").val(m.invoice_id);
+                        $("#invoiceDate").val(m.invoice_date);
+                        $("button[type='submit']").text("Update Member");
+                        Swal.fire({ icon: 'info', title: 'Edit Mode', text: 'Editing Member ID: ' + memberId, timer: 2000 });
                     }
-                }
-            });
-
-            // Payment type change - show/hide installment details
-            $('#paymentType').on('change', function() {
-                if ($(this).val() === 'Installment') {
-                    $('#installmentDetails').show();
-                    generateInstallmentPlan();
-                } else {
-                    $('#installmentDetails').hide();
-                }
-                $(this).removeClass('is-invalid');
-
-                updatePaymentSummary(); // ADD THIS LINE
-            });
-
-            // Generate installment plan
-            // Generate installment plan
-            function generateInstallmentPlan() {
-                const totalAmount = parseInt($('#totalAmount').text()) || 0;
-                if (totalAmount === 0) return;
-
-                const today = new Date();
-                const tableBody = $('#installmentTableBody');
-                tableBody.empty();
-
-                // Create 4 installments
-                const installmentCount = 4;
-                const installmentAmount = Math.ceil(totalAmount / installmentCount);
-
-                for (let i = 1; i <= installmentCount; i++) {
-                    const dueDate = new Date(today);
-                    dueDate.setMonth(dueDate.getMonth() + i);
-
-                    const formattedDate = dueDate.toISOString().split('T')[0];
-
-                    const row = `
-            <tr>
-                <td>Installment ${i}</td>
-                <td>₹ ${i === installmentCount ? totalAmount - (installmentAmount * (installmentCount - 1)) : installmentAmount}</td>
-                <td>${formattedDate}</td>
-            </tr>
-        `;
-
-                    tableBody.append(row);
-                }
+                }, "json").fail(() => Swal.fire('Error', 'Failed to load member.', 'error'));
             }
 
-            // Render court slots
-            function renderCourtSlots() {
-                const courts = [{
-                        name: 'Court 1',
-                        category: 'Badminton'
-                    },
-                    {
-                        name: 'Court 2',
-                        category: 'Tennis'
-                    },
-                    {
-                        name: 'Court 3',
-                        category: 'Squash'
-                    }
-                ];
-
-                const slots = [{
-                        from: '06:00',
-                        to: '08:00',
-                        name: 'Morning Slot'
-                    },
-                    {
-                        from: '08:00',
-                        to: '10:00',
-                        name: 'Morning Slot'
-                    },
-                    {
-                        from: '16:00',
-                        to: '18:00',
-                        name: 'Evening Slot'
-                    },
-                    {
-                        from: '18:00',
-                        to: '20:00',
-                        name: 'Evening Slot'
-                    }
-                ];
-
-                const container = $('#courtSlotsView');
-                container.empty();
-
-                courts.forEach(court => {
-                    const courtDiv = $(`
-                        <div class="court-slot-block mb-3">
-                            <h5>${court.name} - <small>${court.category}</small></h5>
-                            <div class="slot-grid"></div>
-                        </div>
-                    `);
-
-                    slots.forEach(slot => {
-                        const slotBox = $(`
-                            <div class="slot-box" data-from="${slot.from}" data-to="${slot.to}">
-                                ${formatTime(slot.from)} - ${formatTime(slot.to)}<br><small>${slot.name}</small>
-                            </div>
-                        `);
-                        courtDiv.find('.slot-grid').append(slotBox);
-                    });
-
-                    container.append(courtDiv);
-                });
-
-                // Add click event to slot boxes
-                $('.slot-box').on('click', function() {
-                    $('.slot-box').removeClass('selected');
-                    $(this).addClass('selected');
-                    $('#slotError').hide();
-                });
+            function animateTotalChange() {
+                $("#subtotal, #totalAmount").fadeOut(100).fadeIn(200);
             }
 
-            // Render plans based on category
-            function renderPlans() {
-                const category = $('#categorySelect').val();
-                let plans = [];
-
-                if (category === 'Regular') {
-                    plans = [{
-                            name: 'Basic Monthly',
-                            duration: 1,
-                            period: 'Month',
-                            price: 1500,
-                            registration: 500,
-                            coaching: 0
-                        },
-                        {
-                            name: 'Basic Quarterly',
-                            duration: 3,
-                            period: 'Month',
-                            price: 4000,
-                            registration: 500,
-                            coaching: 0
-                        },
-                        {
-                            name: 'Basic Yearly',
-                            duration: 1,
-                            period: 'Year',
-                            price: 12000,
-                            registration: 500,
-                            coaching: 0
-                        }
-                    ];
-                } else if (category === 'Premium') {
-                    plans = [{
-                            name: 'Premium Monthly',
-                            duration: 1,
-                            period: 'Month',
-                            price: 2500,
-                            registration: 1000,
-                            coaching: 500
-                        },
-                        {
-                            name: 'Premium Quarterly',
-                            duration: 3,
-                            period: 'Month',
-                            price: 7000,
-                            registration: 1000,
-                            coaching: 500
-                        },
-                        {
-                            name: 'Premium Yearly',
-                            duration: 1,
-                            period: 'Year',
-                            price: 20000,
-                            registration: 1000,
-                            coaching: 500
-                        }
-                    ];
-                } else if (category === 'VIP') {
-                    plans = [{
-                            name: 'VIP Monthly',
-                            duration: 1,
-                            period: 'Month',
-                            price: 4000,
-                            registration: 1500,
-                            coaching: 1000
-                        },
-                        {
-                            name: 'VIP Quarterly',
-                            duration: 3,
-                            period: 'Month',
-                            price: 11000,
-                            registration: 1500,
-                            coaching: 1000
-                        },
-                        {
-                            name: 'VIP Yearly',
-                            duration: 1,
-                            period: 'Year',
-                            price: 35000,
-                            registration: 1500,
-                            coaching: 1000
-                        }
-                    ];
-                }
-
-                const container = $('#planPreview');
-                container.empty();
-
-                plans.forEach(plan => {
-                    const planDiv = $(`
-                        <div class="plan-block mb-3" data-duration="${plan.duration}" data-period="${plan.period}" data-price="${plan.price}" data-registration="${plan.registration}" data-coaching="${plan.coaching}">
-                            <h5>${plan.name}</h5>
-                            <p>Duration: ${plan.duration} ${plan.period}</p>
-                            <p>Price: ₹${plan.price}</p>
-                            <p>Registration: ₹${plan.registration}</p>
-                            <p>Coaching: ₹${plan.coaching}</p>
-                        </div>
-                    `);
-
-                    container.append(planDiv);
-                });
-
-                // Add click event to plan blocks
-                $('.plan-block').on('click', function() {
-                    $('.plan-block').removeClass('selected');
-                    $(this).addClass('selected');
-
-                    // Update plan fees in payment summary
-                    const planPrice = $(this).data('price');
-                    $('#planFees').text(planPrice);
-                    updatePaymentSummary();
-
-                    // Clear and enable date fields
-                    $('#planStartDate').val('');
-                    $('#planEndDate').val('');
-                    $('#planStartDate').prop('disabled', false);
-
-                    $('#planError').hide();
-                });
-            }
-
-            // Render facilities
-            function renderFacilities() {
-                const facilities = [{
-                        name: 'Badminton Court',
-                        type: 'Sports',
-                        rent: 1500,
-                        description: 'Professional badminton court with wooden flooring'
-                    },
-                    {
-                        name: 'Swimming Pool',
-                        type: 'Aquatic',
-                        rent: 2000,
-                        description: 'Olympic size swimming pool with trained instructors'
-                    },
-                    {
-                        name: 'Gym',
-                        type: 'Fitness',
-                        rent: 1000,
-                        description: 'Fully equipped gym with modern equipment'
-                    },
-                    {
-                        name: 'Yoga Studio',
-                        type: 'Wellness',
-                        rent: 1200,
-                        description: 'Peaceful yoga studio with certified instructors'
-                    },
-                    {
-                        name: 'Squash Court',
-                        type: 'Sports',
-                        rent: 1300,
-                        description: 'Professional squash court with glass walls'
-                    },
-                    {
-                        name: 'Basketball Court',
-                        type: 'Sports',
-                        rent: 1800,
-                        description: 'Full-size basketball court with floodlights'
-                    }
-                ];
-
-                const container = $('#facilityPreview');
-                container.empty();
-
-                facilities.forEach(facility => {
-                    const facilityDiv = $(`
-                        <div class="facility-block mb-3" data-name="${facility.name}" data-rent="${facility.rent}">
-                            <h5>${facility.name} - <small>${facility.type}</small></h5>
-                            <p>${facility.description}</p>
-                            <p>Rent: ₹${facility.rent}/month</p>
-                        </div>
-                    `);
-
-                    container.append(facilityDiv);
-                });
-
-                // Add click event to facility blocks
-                $('.facility-block').on('click', function() {
-                    $('.facility-block').removeClass('selected');
-                    $(this).addClass('selected');
-
-                    // Update facility rent in form and payment summary
-                    const facilityRent = $(this).data('rent');
-                    const facilityName = $(this).data('name');
-                    $('#facilityRent').val('₹ ' + facilityRent);
-                    $('#facilityFees').text(facilityRent);
-                    updatePaymentSummary(); // ADD THIS LINE
-
-                    $('#facilityError').hide();
-                });
-            }
-
-            // Call renderFacilities on page load for the facility tab
-            renderFacilities();
-
-            // Format time to 12-hour format
-            function formatTime(time) {
-                if (!time) return '';
-                let [h, m] = time.split(':');
-                h = parseInt(h);
-                const ampm = h >= 12 ? 'PM' : 'AM';
-                h = h % 12 || 12;
-                return `${("0"+h).slice(-2)}:${m} ${ampm}`;
-            }
-
-            // Update payment summary
             function updatePaymentSummary() {
-                const planFees = parseInt($('#planFees').text()) || 0;
-                const facilityFees = parseInt($('#facilityFees').text()) || 0;
-                const discountPercent = parseInt($('#discountPercent').val()) || 0;
-                const discountAmount = (planFees + facilityFees) * (discountPercent / 100);
-                const totalAmount = (planFees + facilityFees) - discountAmount;
-
-                $('#discountAmount').text(discountAmount.toFixed(0));
-                $('#totalAmount').text(totalAmount.toFixed(0));
-
-                // Regenerate installment plan if installment tab is visible
-                if ($('#paymentType').val() === 'Installment') {
-                    generateInstallmentPlan();
-                }
+                const planTotal = selectedPlanFees * groupMemberCount;
+                const discountAmt = (planTotal + selectedFacilityFees) * discountPercent / 100;
+                const subtotal = planTotal + selectedFacilityFees;
+                const total = subtotal - discountAmt;
+                $("#planFees").text(planTotal.toFixed(2));
+                $("#facilityFees").text(selectedFacilityFees.toFixed(2));
+                $("#discountAmount").text(discountAmt.toFixed(2));
+                $("#subtotal").text(subtotal.toFixed(2));
+                $("#totalAmount").text(total.toFixed(2));
+                animateTotalChange();
             }
 
-            // Discount calculation
-            $('#discountPercent').on('input', function() {
+            $.get("<?php echo base_url('VenueController/getAllVenues'); ?>", function(res) {
+                if (res.status === "success") {
+                    allVenues = res.data;
+                    let opts = `<option value="" selected disabled>Select Center</option>`;
+                    allVenues.forEach(v => opts += `<option value="${v.id}">${v.venue_name} - ${v.location}</option>`);
+                    $("#centerSelect").html(opts);
+                }
+            }, "json").fail(() => Swal.fire('Error', 'Failed to load venues.', 'error'));
+
+            $("#centerSelect").on("change", function() {
+                const venue = allVenues.find(v => v.id == $(this).val());
+                if (!venue) return;
+                $("#slotSelection").show();
+                $("#facilityLoader").show();
+                $("#facilityPreview").empty();
+                let courts = `<option value="" selected disabled>Select Court</option>`;
+                venue.courts.forEach(c => courts += `<option value="${c.id}">${c.court_name}</option>`);
+                $("#courtSelect").html(courts);
+                let slots = `<option value="" selected disabled>Select Slot</option>`;
+                venue.slots.forEach(s => slots += `<option value="${s.id}">${s.slot_name} (${s.from_time}-${s.to_time})</option>`);
+                $("#slotSelect").html(slots);
+                $("#slotSelection").data("venue", venue);
+                loadFacilitiesForVenue(venue);
+            });
+
+            function loadFacilitiesForVenue(venue) {
+                const preview = $("#facilityPreview");
+                let selected = new Set();
+                let totalRent = 0;
+                preview.empty();
+                if (!venue.facilities?.length) {
+                    $("#facilityLoader").hide();
+                    preview.html(`<p class="text-muted">No facilities available.</p>`);
+                    return;
+                }
+                $("#facilityLoader").hide();
+                window.currentFacilities = venue.facilities;
+                let html = "";
+                venue.facilities.forEach(f => {
+                    html += `
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 shadow-sm facility-card" data-id="${f.id}" data-rent="${f.rent}">
+                            <div class="card-body text-center">
+                                <h6 class="card-title mb-1">${f.facility_name}</h6>
+                                <p class="text-muted small mb-1">Type: ${f.facility_type || 'N/A'}</p>
+                                <p class="text-primary mb-2">Rent: ₹${f.rent}</p>
+                                <button type="button" class="btn btn-outline-primary btn-sm select-facility-btn">Select</button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                preview.html(html);
+                $(".select-facility-btn").off().on("click", function() {
+                    const card = $(this).closest(".facility-card");
+                    const id = card.data("id");
+                    const rent = parseFloat(card.data("rent"));
+                    if (selected.has(id)) {
+                        selected.delete(id);
+                        totalRent -= rent;
+                        card.removeClass("selected");
+                        $(this).text("Select").removeClass("btn-primary").addClass("btn-outline-primary");
+                    } else {
+                        selected.add(id);
+                        totalRent += rent;
+                        card.addClass("selected");
+                        $(this).text("Selected").removeClass("btn-outline-primary").addClass("btn-primary");
+                    }
+                    selectedFacilityFees = totalRent;
+                    $("#facilityRent").val(totalRent);
+                    $("#selectedFacilities").val(Array.from(selected).join(","));
+                    updatePaymentSummary();
+                });
+            }
+
+            function getFacilitiesOptionsHtml() {
+                if (!window.currentFacilities.length) return '<option disabled>No facilities</option>';
+                let h = '<option value="" selected disabled>Select Facility</option>';
+                window.currentFacilities.forEach(f => h += `<option value="${f.id}" data-rent="${f.rent}">${f.facility_name} - ₹${f.rent}</option>`);
+                return h;
+            }
+
+            $("#slotSelect").on("change", function() {
+                const venue = $("#slotSelection").data("venue");
+                if (!venue) return;
+                $("#planSelection").show();
+                let html = "";
+                venue.plans.forEach(p => {
+                    html += `
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="plan_id" id="plan_${p.id}"
+                               data-fees="${p.total_fees}" data-duration="${p.duration}" data-period="${p.period}" value="${p.id}">
+                        <label class="form-check-label" for="plan_${p.id}">
+                            <strong>${p.membership_name}</strong> - ${p.duration} ${p.period}<br>
+                            Reg: ₹${p.registration_fees}, Coaching: ₹${p.coaching_fees}, Total: ₹${p.total_fees}
+                        </label>
+                    </div>`;
+                });
+                $("#planPreview").html(html);
+            });
+
+            $(document).on("change", "input[name='plan_id']", function() {
+                selectedPlanFees = parseFloat($(this).data("fees")) || 0;
+                groupMemberCount = $('#groupForm').is(':visible') ? $('.group-member-row').length : 1;
+                updatePaymentSummary();
+                $("#planStartDate").off("change").on("change", function() {
+                    const start = new Date($(this).val());
+                    const dur = $("input[name='plan_id']:checked").data("duration");
+                    const per = $("input[name='plan_id']:checked").data("period");
+                    if (!dur || !per) return;
+                    const end = new Date(start);
+                    if (per === "Month") end.setMonth(end.getMonth() + parseInt(dur));
+                    if (per === "Year") end.setFullYear(end.getFullYear() + parseInt(dur));
+                    if (per === "Day") end.setDate(end.getDate() + parseInt(dur));
+                    $("#planEndDate").val(end.toISOString().split("T")[0]);
+                });
+            });
+
+            $("#discountPercent").on("input", () => {
+                discountPercent = parseFloat($("#discountPercent").val()) || 0;
                 updatePaymentSummary();
             });
 
-            // Add payment button
-            $('#addPaymentBtn').on('click', function() {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Payment Added!',
-                    text: 'Payment details have been recorded successfully.',
-                    timer: 2000,
-                    showConfirmButton: false
-                });
+            $("#paymentType").on("change", function() {
+                if ($(this).val() === "Installment") {
+                    $("#installmentDetails, #addPaymentBtn").show();
+                } else {
+                    $("#installmentDetails, #addPaymentBtn").hide();
+                    $("#installmentTableBody").empty();
+                }
             });
 
-            // Form submission with comprehensive validation
-            $('#memberForm').on('submit', function(e) {
-                e.preventDefault();
+            $("#addPaymentBtn").on("click", () => {
+                const n = $("#installmentTableBody tr").length + 1;
+                $("#installmentTableBody").append(`
+                <tr>
+                    <td>Installment ${n}</td>
+                    <td><input type="number" class="form-control installment-amount" min="1"></td>
+                    <td><input type="date" class="form-control installment-date"></td>
+                </tr>`);
+            });
 
-                // Reset all validation states
-                $('.is-invalid').removeClass('is-invalid');
-                $('.invalid-feedback').hide();
-
-                let isValid = true;
-
-                // Validate personal details
-                const requiredFields = [
-                    '#memberName', '#memberGender', '#memberEmail', '#memberPhone',
-                    '#memberDOB', '#memberAddress', '#memberJoiningDate'
-                ];
-
-                requiredFields.forEach(field => {
-                    if (!$(field).val()) {
-                        $(field).addClass('is-invalid');
-                        isValid = false;
-                    }
-                });
-
-                // Validate email format
-                const email = $('#memberEmail').val();
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (email && !emailRegex.test(email)) {
-                    $('#memberEmail').addClass('is-invalid');
-                    isValid = false;
-                }
-
-                // Validate phone number (basic validation)
-                const phone = $('#memberPhone').val();
-                const phoneRegex = /^\d{10}$/;
-                if (phone && !phoneRegex.test(phone)) {
-                    $('#memberPhone').addClass('is-invalid');
-                    isValid = false;
-                }
-
-                // Validate subscription tab if active
-                if ($('#subscription-tab').hasClass('active')) {
-                    if (!$('#centerSelect').val()) {
-                        $('#centerSelect').addClass('is-invalid');
-                        isValid = false;
-                    }
-
-                    if (!$('.slot-box.selected').length) {
-                        $('#slotError').show();
-                        isValid = false;
-                    }
-
-                    if (!$('#categorySelect').val()) {
-                        $('#categorySelect').addClass('is-invalid');
-                        isValid = false;
-                    }
-
-                    if (!$('.plan-block.selected').length) {
-                        $('#planError').show();
-                        isValid = false;
-                    }
-
-                    if (!$('#planStartDate').val()) {
-                        $('#planStartDate').addClass('is-invalid');
-                        isValid = false;
-                    }
-                }
-
-                // Validate facility tab if active
-                if ($('#facility-tab').hasClass('active')) {
-                    if (!$('.facility-block.selected').length) {
-                        $('#facilityError').show();
-                        isValid = false;
-                    }
-
-                    if (!$('#facilityStartDate').val()) {
-                        $('#facilityStartDate').addClass('is-invalid');
-                        isValid = false;
-                    }
-
-                    if (!$('#facilityEndDate').val()) {
-                        $('#facilityEndDate').addClass('is-invalid');
-                        isValid = false;
-                    }
-                }
-
-                // Validate payment tab if active
-                if ($('#payment-tab').hasClass('active')) {
-                    if (!$('#paymentType').val()) {
-                        $('#paymentType').addClass('is-invalid');
-                        isValid = false;
-                    }
-                }
-
-                if (!isValid) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Validation Error',
-                        text: 'Please fill all required fields correctly.',
-                        timer: 3000,
-                        showConfirmButton: false
+          $("#memberForm").on("submit", function(e) {
+    e.preventDefault();
+    const isGroup = $('#groupForm').is(':visible');
+    groupMemberCount = isGroup ? $('.group-member-row').length : 1;
+    const planTotal = selectedPlanFees * groupMemberCount;
+    const groupId = isGroup ? 'GRP-' + Date.now() : null;
+    const groupMembers = [];
+    if (isGroup) {
+        $('.group-member-row').each(function() {
+            const row = $(this);
+            const rid = row.attr('id').replace('memberRow', '');
+            const member = {
+                name: row.find(`input[name='groupMemberName${rid}']`).val(),
+                gender: row.find(`select[name='groupMemberGender${rid}']`).val(),
+                email: row.find(`input[name='groupMemberEmail${rid}']`).val(),
+                phone: row.find(`input[name='groupMemberPhone${rid}']`).val(),
+                dob: row.find(`input[name='groupMemberDOB${rid}']`).val(),
+                blood_group: row.find(`select[name='groupMemberBloodGroup${rid}']`).val(),
+                address: row.find(`textarea[name='groupMemberAddress${rid}']`).val(),
+                facilities: []
+            };
+            $(`#assignMemberFacilities_${rid} .member-facility-row`).each(function() {
+                const fid = $(this).find("select").val();
+                if (fid) {
+                    member.facilities.push({
+                        id: fid,
+                        start_date: $(this).find("input").eq(0).val(),
+                        end_date: $(this).find("input").eq(1).val(),
+                        rent: window.currentFacilities.find(f => f.id == fid)?.rent || 0
                     });
+                }
+            });
+            if (member.name) groupMembers.push(member);
+        });
+    }
+    const payload = isGroup ? {
+        group: true,
+        group_id: groupId,
+        venue_id: $("#centerSelect").val(),
+        court_id: $("#courtSelect").val(),
+        slot_id: $("#slotSelect").val(),
+        plan_id: $("input[name='plan_id']:checked").val(),
+        plan_start_date: $("#planStartDate").val(),
+        plan_end_date: $("#planEndDate").val(),
+        plan_fees_per_member: selectedPlanFees,
+        total_plan_fees: planTotal,
+        members: groupMembers,
+        invoice_id: $("#invoiceId").val(),
+        invoice_date: $("#invoiceDate").val(),
+        discount_percent: $("#discountPercent").val(),
+        payment_type: $("#paymentType").val(),
+        total_amount: $("#totalAmount").text(),
+        installments: $("#paymentType").val() === "Installment" ? $("#installmentTableBody tr").map(function() {
+            return {
+                amount: $(this).find(".installment-amount").val(),
+                due_date: $(this).find(".installment-date").val()
+            };
+        }).get() : []
+    } : {
+        name: $("#memberName").val(),
+        gender: $("#memberGender").val(),
+        email: $("#memberEmail").val(),
+        phone: $("#memberPhone").val(),
+        dob: $("#memberDOB").val(),
+        blood_group: $("#memberBloodGroup").val(),
+        address: $("#memberAddress").val(),
+        alt_phone: $("#memberAltPhone").val(),
+        joining_date: $("#memberJoiningDate").val(),
+        document_path: $("#documentUpload")[0].files[0]?.name || '',
+        venue_id: $("#centerSelect").val(),
+        court_id: $("#courtSelect").val(),
+        slot_id: $("#slotSelect").val(),
+        plan_id: $("input[name='plan_id']:checked").val(),
+        plan_start_date: $("#planStartDate").val(),
+        plan_end_date: $("#planEndDate").val(),
+        plan_fees: selectedPlanFees,
+        facilities: $("#selectedFacilities").val().split(",").map(id => ({
+            id: id,
+            rent: selectedFacilityFees / $("#selectedFacilities").val().split(",").length,
+            start_date: $("#facilityStartDate").val(),
+            end_date: $("#facilityEndDate").val()
+        })),
+        invoice_id: $("#invoiceId").val(),
+        invoice_date: $("#invoiceDate").val(),
+        discount_percent: $("#discountPercent").val(),
+        payment_type: $("#paymentType").val(),
+        total_amount: $("#totalAmount").text()
+    };
+    if (isEditMode) payload.member_id = memberId;
+
+    $.ajax({
+        url: isEditMode
+            ? "<?php echo base_url('api/member/update'); ?>"
+            : "<?php echo base_url('api/member/register'); ?>",
+        type: "POST",
+        data: JSON.stringify(payload),
+        contentType: "application/json",
+        success: function(res) {
+            console.log("AJAX Response:", res);
+            if (res.status === "success") {
+                Swal.fire({
+                    icon: 'success',
+                    title: isEditMode ? 'Updated!' : 'Registered!',
+                    text: res.message || (isEditMode ? 'Member updated successfully!' : 'Member registered!'),
+                    timer: 3000
+                }).then(() => {
+                    if (!isEditMode) $("#memberForm")[0].reset();
+                    $("#groupMembersContainer").empty();
+                    $(".facility-card").removeClass("selected");
+                    $("#selectedFacilities").val("");
+                    $("#facilityRent").val("");
+                    selectedFacilityFees = 0;
+                    updatePaymentSummary();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'Success',
+                    title: 'Success',
+                    text: res.message || 'Operation completed successfully.'
+                });
+            }
+        },
+        error: function(xhr, status, err) {
+            console.error("AJAX Error:", xhr.responseText);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Request failed: ' + xhr.responseText
+            });
+        }
+    });
+});
+
+
+            $('#individualBtn').on('click', () => {
+                $('#individualBtn').addClass('active');
+                $('#groupBtn').removeClass('active');
+                $('#individualForm').show();
+                $('#groupForm').hide();
+                groupMemberCount = 1;
+                updatePaymentSummary();
+            });
+
+            $('#groupBtn').on('click', () => {
+                $('#groupBtn').addClass('active');
+                $('#individualBtn').removeClass('active');
+                $('#individualForm').hide();
+                $('#groupForm').show();
+                if (!$('.group-member-row').length) addGroupMember();
+                groupMemberCount = $('.group-member-row').length;
+                updatePaymentSummary();
+            });
+
+            function addGroupMember() {
+                memberCount++;
+                const row = `
+                <div class="group-member-row" id="memberRow${memberCount}">
+                    <h6>Member ${memberCount} <button type="button" class="remove-member" data-id="${memberCount}"><i class="fas fa-trash"></i></button></h6>
+                    <div class="form-row">
+                        <div class="form-group col-md-6"><label>Name *</label><input type="text" class="form-control" name="groupMemberName${memberCount}" placeholder="Full Name"></div>
+                        <div class="form-group col-md-6"><label>Gender *</label><select class="form-control" name="groupMemberGender${memberCount}"><option value="" selected disabled>Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6"><label>Email *</label><input type="email" class="form-control" name="groupMemberEmail${memberCount}"></div>
+                        <div class="form-group col-md-6"><label>Phone *</label><input type="tel" class="form-control" name="groupMemberPhone${memberCount}"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6"><label>DOB *</label><input type="date" class="form-control" name="groupMemberDOB${memberCount}"></div>
+                        <div class="form-group col-md-6"><label>Blood Group</label><select class="form-control" name="groupMemberBloodGroup${memberCount}"><option value="" selected disabled>Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-12"><label>Address *</label><textarea class="form-control" name="groupMemberAddress${memberCount}" rows="2"></textarea></div>
+                    </div>
+                </div>`;
+                $('#groupMembersContainer').append(row);
+                $(`#memberRow${memberCount} .remove-member`).on('click', function() {
+                    $(this).closest('.group-member-row').remove();
+                    groupMemberCount = $('.group-member-row').length;
+                    updatePaymentSummary();
+                    renderGroupFacilityAssignments();
+                });
+                groupMemberCount = $('.group-member-row').length;
+                updatePaymentSummary();
+                renderGroupFacilityAssignments();
+            }
+
+            $('#addMemberBtn').on('click', addGroupMember);
+
+            const today = new Date();
+            $('#invoiceDate').val(today.toISOString().split('T')[0]);
+            $('#invoiceId').val(`INV-${today.getTime()}-${Math.floor(Math.random() * 1000)}`);
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', e => {
+                if ($(e.target).attr('id') === 'facility-tab') renderGroupFacilityAssignments();
+            });
+
+            function renderGroupFacilityAssignments() {
+                const cont = $('#groupFacilityAssignmentsContainer');
+                cont.empty();
+                if (!$('.group-member-row').length) {
+                    $('#groupFacilityAssignments').hide();
                     return;
                 }
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Member Renewed!',
-                    text: 'Member details have been renewed successfully.',
-                    timer: 2000,
-                    showConfirmButton: false
+                $('#groupFacilityAssignments').show();
+                $('.group-member-row').each(function() {
+                    const el = $(this);
+                    const rid = el.attr('id').replace('memberRow', '');
+                    const name = el.find(`input[name='groupMemberName${rid}']`).val() || `Member ${rid}`;
+                    cont.append(`
+                    <div class="assign-block" id="assignMember_${rid}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>${name}</strong>
+                            <button type="button" class="btn btn-sm btn-outline-secondary add-assignment" data-member-id="${rid}">Add Facility</button>
+                        </div>
+                        <div id="assignMemberFacilities_${rid}" class="mt-3"></div>
+                    </div>`);
                 });
+                $('.add-assignment').off().on('click', function() {
+                    window.activeAssignMemberId = $(this).data('member-id');
+                    $('a#facility-tab').tab('show');
+                    Swal.fire({ icon: 'info', title: 'Click Facility', text: 'Select a facility card', timer: 2000 });
+                    setTimeout(() => $('.facility-card').css('outline', '3px dashed #007bff'), 300);
+                });
+            }
+
+            $(document).on('click', '.facility-card', function() {
+                if (!window.activeAssignMemberId) return;
+                const fid = $(this).data('id');
+                const mid = window.activeAssignMemberId;
+                const cont = $(`#assignMemberFacilities_${mid}`);
+                const row = $(`
+                <div class="member-facility-row d-flex align-items-center mb-2">
+                    <select class="form-control mr-2" name="member_${mid}_facility[]">${getFacilitiesOptionsHtml()}</select>
+                    <input type="date" class="form-control mr-2" name="member_${mid}_facility_start[]">
+                    <input type="date" class="form-control mr-2" name="member_${mid}_facility_end[]">
+                    <button type="button" class="btn btn-danger btn-sm remove-member-facility">X</button>
+                </div>`);
+                row.find('select').val(fid);
+                row.find('.remove-member-facility').on('click', () => row.remove());
+                cont.append(row);
+                window.activeAssignMemberId = null;
+                $('.facility-card').css('outline', '');
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Assigned!', timer: 1500 });
             });
 
-            // File input label update
             $('.custom-file-input').on('change', function() {
-                let fileName = $(this).val().split('\\').pop();
+                const fileName = $(this).val().split('\\').pop();
                 $(this).next('.custom-file-label').addClass("selected").html(fileName);
-            });
-
-            // Real-time validation for email
-            $('#memberEmail').on('blur', function() {
-                const email = $(this).val();
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (email && !emailRegex.test(email)) {
-                    $(this).addClass('is-invalid');
-                } else {
-                    $(this).removeClass('is-invalid');
-                }
-            });
-
-            // Real-time validation for phone
-            $('#memberPhone').on('blur', function() {
-                const phone = $(this).val();
-                const phoneRegex = /^\d{10}$/;
-                if (phone && !phoneRegex.test(phone)) {
-                    $(this).addClass('is-invalid');
-                } else {
-                    $(this).removeClass('is-invalid');
-                }
             });
         });
     </script>
 </body>
-
 </html>

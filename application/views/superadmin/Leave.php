@@ -399,7 +399,8 @@
             const selectedRole = this.value;
 
             rows.forEach(row => {
-                const roleCell = row.cells[2]; // Role column (0-indexed)
+                // const roleCell = row.cells[2]; // Role column (0-indexed)
+                const roleCell = row.cells[3];
                 if (!roleCell) return;
 
                 if (selectedRole === 'all' || roleCell.textContent === selectedRole) {

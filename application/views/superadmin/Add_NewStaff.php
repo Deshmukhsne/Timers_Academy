@@ -146,6 +146,11 @@
     #slotSection {
       display: none;
     }
+
+    label {
+      color: black;
+      font-weight: 600;
+    }
   </style>
 </head>
 
@@ -177,11 +182,11 @@
 
     <!-- Staff Table -->
     <div class="card-lite p-3 mt-3">
-      <div class="filter-options mb-2">
-        <button class="btn btn-ghost btn-sm active" data-filter="all">All</button>
-        <button class="btn btn-ghost btn-sm" data-filter="active">Active</button>
-        <button class="btn btn-ghost btn-sm" data-filter="deactive">Deactive</button>
-      </div>
+      <!--<div class="filter-options mb-2">-->
+      <!--  <button class="btn btn-ghost btn-sm active" data-filter="all">All</button>-->
+      <!--  <button class="btn btn-ghost btn-sm" data-filter="active">Active</button>-->
+      <!--  <button class="btn btn-ghost btn-sm" data-filter="deactive">Deactive</button>-->
+      <!--</div>-->
 
       <div class="table-responsive">
         <table class="table table-hover align-middle" id="staffTable">
@@ -270,16 +275,32 @@
         <div class="modal-body">
           <form id="staffForm" action="<?php echo base_url('superadmin/saveStaff'); ?>" method="post">
             <div class="row g-2 mb-3">
-              <div class="col-md-6"><input type="text" class="form-control" name="name" placeholder="Enter Staff Name" required></div>
-              <div class="col-md-6"><input type="email" class="form-control" name="email" placeholder="Staff Email" required></div>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-md-6"><input type="text" class="form-control" name="contact" placeholder="Staff Contact" required></div>
-              <div class="col-md-6"><input type="date" class="form-control" name="joining_date" required></div>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-md-6"><input type="number" class="form-control" name="salary" placeholder="Enter Salary" required></div>
               <div class="col-md-6">
+                <label>Staff Name</label>
+                <input type="text" class="form-control" name="name" placeholder="Enter Staff Name" required>
+              </div>
+              <div class="col-md-6">
+                <label>Staff Email</label>
+                <input type="email" class="form-control" name="email" placeholder="Staff Email" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label>Staff Contact</label>
+                <input type="text" class="form-control" name="contact" placeholder="Staff Contact" maxlength="10" required>
+              </div>
+              <div class="col-md-6">
+                <label>Joining Date</label>
+                <input type="date" class="form-control" name="joining_date" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label>Salary (₹)</label>
+                <input type="number" class="form-control" name="salary" placeholder="Enter Salary" required>
+              </div>
+              <div class="col-md-6">
+                <label>Role</label>
                 <select class="form-select" name="role" id="roleSelect" required>
                   <option value="">Select Role</option>
                   <option value="Coach">Coach</option>
@@ -309,10 +330,20 @@
               <label class="fw-bold mb-2">Select Slots:</label>
               <div class="d-flex flex-wrap gap-3">
                 <?php if (!empty($slots)): foreach ($slots as $slot): ?>
-                    <div>
-                      <input type="checkbox" name="slots[]" value="<?= $slot['slot_name']; ?>"
-                        class="slot-check" data-center="<?= $slot['venue_name']; ?>">
-                      <?= $slot['slot_name']; ?>
+                    <div class="form-check">
+                      <input type="checkbox"
+                        class="form-check-input slot-check"
+                        name="slots[]"
+                        id="slot_<?= $slot['id']; ?>"
+                        value="<?= $slot['slot_name'] . ' (' . date('h:i A', strtotime($slot['from_time'])) . ' - ' . date('h:i A', strtotime($slot['to_time'])) . ')'; ?>"
+                        data-center="<?= $slot['venue_name']; ?>">
+                      <label class="form-check-label" for="slot_<?= $slot['id']; ?>">
+                        <?= $slot['slot_name']; ?>
+                        <small class="text-muted">
+                          (<?= date('h:i A', strtotime($slot['from_time'])) ?> -
+                          <?= date('h:i A', strtotime($slot['to_time'])) ?>)
+                        </small>
+                      </label>
                     </div>
                   <?php endforeach;
                 else: ?>
@@ -362,28 +393,35 @@
 
             <div class="row g-2 mb-3">
               <div class="col-md-6">
+                <label>Staff Name</label>
                 <input type="text" class="form-control" name="name" id="editStaffName" placeholder="Enter Staff Name" required>
               </div>
               <div class="col-md-6">
+                <label>Staff Email</label>
                 <input type="email" class="form-control" name="email" id="editStaffEmail" placeholder="Staff Email" required>
               </div>
             </div>
 
             <div class="row g-2 mb-3">
               <div class="col-md-6">
-                <input type="text" class="form-control" name="contact" id="editStaffContact" placeholder="Staff Contact" required>
+                <label>Staff Contact</label>
+                <input type="text" class="form-control" name="contact" id="editStaffContact" placeholder="Staff Contact" maxlength="10" required>
               </div>
               <div class="col-md-6">
+                <label>Joining Date</label>
                 <input type="date" class="form-control" name="joining_date" id="editStaffJoining" required>
               </div>
             </div>
 
             <div class="row g-2 mb-3">
               <div class="col-md-6">
+                <label>Salary (₹)</label>
                 <input type="number" class="form-control" name="salary" id="editStaffSalary" placeholder="Enter Salary" required>
               </div>
               <div class="col-md-6">
+                <label>Role</label>
                 <select class="form-select" name="role" id="editRoleSelect" required>
+
                   <option value="">Select Role</option>
                   <option value="Coach">Coach</option>
                   <option value="Admin">Admin</option>
@@ -412,10 +450,20 @@
               <label class="fw-bold mb-2">Select Slots:</label>
               <div class="d-flex flex-wrap gap-3" id="editSlotList">
                 <?php if (!empty($slots)): foreach ($slots as $slot): ?>
-                    <div>
-                      <input type="checkbox" name="slots[]" value="<?= $slot['slot_name']; ?>"
-                        class="slot-check" data-center="<?= $slot['venue_name']; ?>">
-                      <?= $slot['slot_name']; ?>
+                    <div class="form-check">
+                      <input type="checkbox"
+                        class="form-check-input slot-check"
+                        name="slots[]"
+                        id="edit_slot_<?= $slot['id']; ?>"
+                        value="<?= $slot['slot_name'] . ' (' . date('h:i A', strtotime($slot['from_time'])) . ' - ' . date('h:i A', strtotime($slot['to_time'])) . ')'; ?>"
+                        data-center="<?= $slot['venue_name']; ?>">
+                      <label class="form-check-label" for="edit_slot_<?= $slot['id']; ?>">
+                        <?= $slot['slot_name']; ?>
+                        <small class="text-muted">
+                          (<?= date('h:i A', strtotime($slot['from_time'])) ?> -
+                          <?= date('h:i A', strtotime($slot['to_time'])) ?>)
+                        </small>
+                      </label>
                     </div>
                   <?php endforeach;
                 else: ?>
@@ -628,24 +676,28 @@
       const selectedCenters = Array.from(document.querySelectorAll('.center-check:checked'))
         .map(cb => cb.value);
 
-      // Reset all slots first
+      const role = document.getElementById('roleSelect')?.value;
+
+      // Reset all slots first - hide them by default
       document.querySelectorAll('.slot-check').forEach(slot => {
-        slot.style.display = 'block';
-        slot.parentElement.style.display = 'block';
+        slot.checked = false;
+        slot.parentElement.style.display = 'none';
       });
 
-      // If no centers selected or role is not Coach, show all slots
-      if (selectedCenters.length === 0 || document.getElementById('roleSelect').value !== 'Coach') {
+      // Hide the entire slots section if no centers selected or role is not Coach
+      if (selectedCenters.length === 0 || role !== 'Coach') {
+        document.getElementById('slotSection').style.display = 'none';
         return;
       }
 
-      // Hide slots that don't belong to selected centers
-      // You'll need to add data-center attribute to your slot checkboxes
+      // Show slots section if we have centers selected and role is Coach
+      document.getElementById('slotSection').style.display = 'block';
+
+      // Show only slots that belong to selected centers
       document.querySelectorAll('.slot-check').forEach(slot => {
         const slotCenter = slot.getAttribute('data-center');
-        if (slotCenter && !selectedCenters.includes(slotCenter)) {
-          slot.style.display = 'none';
-          slot.parentElement.style.display = 'none';
+        if (slotCenter && selectedCenters.includes(slotCenter)) {
+          slot.parentElement.style.display = 'block';
         }
       });
     }
@@ -662,6 +714,37 @@
     <?php endforeach;
     endif; ?>
     */
+
+    // Function to update slots in edit modal
+    function updateEditSlots() {
+      const selectedCenters = Array.from(document.querySelectorAll('#editCenterList .center-check:checked'))
+        .map(cb => cb.value);
+
+      const role = document.getElementById('editRoleSelect')?.value;
+
+      // Reset all slots first - hide them by default
+      document.querySelectorAll('#editSlotList .slot-check').forEach(slot => {
+        slot.checked = false;
+        slot.parentElement.style.display = 'none';
+      });
+
+      // Hide the entire slots section if no centers selected or role is not Coach
+      if (selectedCenters.length === 0 || role !== 'Coach') {
+        document.getElementById('editSlotSection').style.display = 'none';
+        return;
+      }
+
+      // Show slots section if we have centers selected and role is Coach
+      document.getElementById('editSlotSection').style.display = 'block';
+
+      // Show only slots that belong to selected centers
+      document.querySelectorAll('#editSlotList .slot-check').forEach(slot => {
+        const slotCenter = slot.getAttribute('data-center');
+        if (slotCenter && selectedCenters.includes(slotCenter)) {
+          slot.parentElement.style.display = 'block';
+        }
+      });
+    }
 
     // Event listeners
     document.addEventListener('DOMContentLoaded', function() {
@@ -681,10 +764,10 @@
       });
 
       // For edit modal
-      document.querySelectorAll('.center-check').forEach(checkbox => {
+      document.querySelectorAll('#editCenterList .center-check').forEach(checkbox => {
         checkbox.addEventListener('change', function() {
           if (document.getElementById('editRoleSelect').value === 'Coach') {
-            updateAvailableSlots();
+            updateEditSlots();
           }
         });
       });
@@ -824,18 +907,18 @@
   </script>
 
   <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const p = new URLSearchParams(location.search);
-  if (p.get('autopopup') === '1') {
-    // same prep as your existing click handler
-    $('#staffForm')[0].reset();
-    $(".center-check, .slot-check").prop('checked', false);
-    $("#slotSection").hide();
-    $("#staffModalLabel").text("Add Staff");
-    new bootstrap.Modal(document.getElementById('staffModal')).show();
-  }
-});
-</script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const p = new URLSearchParams(location.search);
+      if (p.get('autopopup') === '1') {
+        // same prep as your existing click handler
+        $('#staffForm')[0].reset();
+        $(".center-check, .slot-check").prop('checked', false);
+        $("#slotSection").hide();
+        $("#staffModalLabel").text("Add Staff");
+        new bootstrap.Modal(document.getElementById('staffModal')).show();
+      }
+    });
+  </script>
 
 </body>
 

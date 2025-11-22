@@ -5,14 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Renew Admission</title>
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
-
 
   <!-- Bootstrap & Icons -->
   <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet" />
   <link rel="icon" type="image/jpg" sizes="32x32"
     href="<?php echo base_url('assets\Images\timeersbadmintonacademy_logo.jpg'); ?>">
+
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
 
 
   <style>
@@ -62,11 +62,11 @@
 <body class="bg-light">
 
   <!-- Sidebar -->
+  <?php $this->load->view('superadmin/Include/Sidebar') ?>
 
+  <!-- Navbar -->
+  <?php $this->load->view('superadmin/Include/Navbar') ?>
 
-
-  <?php $this->load->view('admin/Include/Sidebar') ?>
-  <?php $this->load->view('admin/Include/Navbar') ?>
   <!-- Main Content -->
   <div class="content-wrapper" id="contentWrapper">
     <div class="container-fluid mt-4">
@@ -148,15 +148,23 @@
   <!-- Page Logic: search, renew modal fill, status toggle -->
   <script>
     // Client-side search
-    $('#tableSearch').on('input', function() {
+    $('#tableSearch').on('input', function () {
       const q = $(this).val().toLowerCase();
-      $('#studentsTable tbody tr').each(function() {
+      $('#studentsTable tbody tr').each(function () {
         const text = $(this).text().toLowerCase();
         $(this).toggle(text.indexOf(q) > -1);
       });
     });
 
-  
+
+    $('#studentsTable').DataTable({
+      pageLength: 2,
+      lengthChange: false,
+      searching: true,
+      ordering: true,
+      info: true,
+      autoWidth: false
+    });
 
 
     // Open Renew Modal with row data
@@ -201,7 +209,7 @@
   <script>
     $(document).ready(function () {
       // Use base_url from CodeIgniter
-      const apiUrl = "<?= base_url('Admission/expiring_students_center') ?>";
+      const apiUrl = "<?= base_url('Admission/expiring_students') ?>";
 
       $.getJSON(apiUrl, function (response) {
         if (response.status === "success" && response.data.length > 0) {
@@ -212,14 +220,14 @@
             <td>${index + 1}</td>
             <td>${student.id}</td>
             <td>${student.name}</td>
-           <td>${student.center_name}</td>
+            <td>${student.center_name}</td>
             <td>${student.contact}</td>
             <td>${student.email}</td>
             <td>${student.joining_date}</td>
             <td>${student.course_duration}</td>
             <td>${student.expiry_date}</td>
             <td class="text-nowrap">
-              <a href="<?= site_url('admin/View_Renew_Students/') ?>${student.id}" 
+              <a href="<?= site_url('superadmin/View_Renew_Students/') ?>${student.id}" 
                  class="btn btn-sm btn-info">
                 <i class="fas fa-eye"></i> View
               </a>
@@ -229,14 +237,15 @@
           });
 
           $("#studentsTableBody").html(rows);
-            $('#studentsTable').DataTable({
-      pageLength: 10,
-      lengthChange: false,
-      searching: false,
-      ordering: true,
-      info: true,
-      autoWidth: false
-    });
+
+           $('#studentsTable').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        searching: false,
+        ordering: true,
+        info: true,
+        autoWidth: false
+      });
         } else {
           $("#studentsTableBody").html(`
         <tr>
@@ -250,6 +259,7 @@
 
   <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
   <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+
 
 </body>
 

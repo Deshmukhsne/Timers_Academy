@@ -38,7 +38,7 @@ class Finance extends CI_Controller
               COALESCE(f.fac_monthly,0) AS fac_monthly,
               COALESCE(f.fac_yearly,0)  AS fac_yearly,
               COALESCE(f.fac_total,0)   AS fac_total
-            FROM center_details cd
+            FROM venues cd
             LEFT JOIN (
               SELECT
                 s.center_id,

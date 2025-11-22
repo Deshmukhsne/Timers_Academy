@@ -1,15 +1,8 @@
 <?php
 // application/views/superadmin/Students_manage.php
-
-// Build unique batch list for the dropdown (safe even if $students empty)
-$batchNames = [];
-if (!empty($students)) {
-  foreach ($students as $s) {
-    $bn = trim($s['batch_name'] ?? '');
-    if ($bn !== '' && !in_array($bn, $batchNames, true)) $batchNames[] = $bn;
-  }
-  sort($batchNames, SORT_NATURAL | SORT_FLAG_CASE);
-}
+// Updated view: shows Phone, Total Fees, Remaining (Due), Status, Action
+// Facility Rent column removed
+// defensive reads to avoid undefined index notices
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -85,7 +78,6 @@ if (!empty($students)) {
     .status-pending{ background:#fff3cd; color:#8c6d1f; }
     .status-deactive{ background:#f8d7da; color:#842029; }
 
-    /* Replaced the blue fee pill with subtle accent-tinted styles */
     .fee-pill{ background:#fff0f0; color:#7a0f0f; border:1px solid #ffd1d1; border-radius:999px; font-weight:700; padding:.25rem .6rem; font-variant-numeric:tabular-nums; }
     .paid-pill{ background:#ffeaea; color:#7a0f0f; border:1px solid #ffd1d1; border-radius:999px; padding:.25rem .6rem; font-weight:700; }
 
@@ -109,8 +101,6 @@ if (!empty($students)) {
   /* Force text rupee glyph (no emoji styling) */
 .rupee{ font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; font-weight:700; }
 .fee-pill .rupee{ margin-right:.25rem; }
-
-  
   </style>
 </head>
 <body>
@@ -125,7 +115,7 @@ if (!empty($students)) {
           <div class="avatar">ST</div>
           <div>
             <div class="page-title h4 mb-0">Students Management</div>
-            <small class="text-muted">Roster, fees & batch assignments at a glance</small>
+            <small class="text-muted">Roster, combined fees & contact at a glance</small>
           </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -152,25 +142,17 @@ if (!empty($students)) {
       </div>
     </div>
 
-    <!-- Toolbar -->
+    <!-- Toolbar (search only) -->
     <div class="toolbar aos">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <!-- Batch dropdown + search -->
         <div class="d-flex align-items-center gap-2 flex-grow-1">
           <div class="global-search flex-grow-1">
             <div class="input-group">
               <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
-              <input id="searchBox" type="text" class="form-control border-start-0" placeholder="Search by name, level, category, status...">
+              <input id="searchBox" type="text" class="form-control border-start-0" placeholder="Search by name, phone, status...">
             </div>
           </div>
-          <div style="min-width:220px">
-            <select id="batchFilter" class="form-select" aria-label="Filter by batch">
-              <option value="">All Batches</option>
-              <?php foreach ($batchNames as $bn): ?>
-                <option value="<?php echo htmlspecialchars($bn); ?>"><?php echo htmlspecialchars($bn); ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
+          <div style="min-width:220px"></div>
         </div>
 
         <div class="d-flex align-items-center gap-2">
@@ -189,11 +171,9 @@ if (!empty($students)) {
             <tr>
               <th style="width:56px">#</th>
               <th>Name</th>
-              <th>Level</th>
-              <th>Batch</th>
-              <th>Category</th>
-              <th class="text-end">Fees (₹)</th>
-              <th class="text-end">Due (₹)</th>
+              <th>Phone</th>
+              <th class="text-end">Total Fees (₹)</th>
+              <th class="text-end">Remaining (₹)</th>
               <th class="text-center">Status</th>
               <th class="text-center" style="width:140px">Action</th>
             </tr>
@@ -201,44 +181,42 @@ if (!empty($students)) {
           <tbody>
           <?php if(!empty($students)): $i=0; foreach($students as $stu): $i++; ?>
             <?php
+              // Defensive reads
               $total = (float)($stu['total_fees'] ?? 0);
               $paid  = (float)($stu['paid_amount'] ?? 0);
-              $due   = max(0, $total - $paid);
-              $status = $stu['status'] ?? 'Active';
-              $batchNm = trim($stu['batch_name'] ?? '');
-              $level = $stu['student_progress_category'];
-              $category = $stu['category'] ?? '—';
+              // prefer explicit remaining_fees if present, else compute
+              $remaining = isset($stu['remaining_fees']) ? (float)$stu['remaining_fees'] : max(0, $total - $paid);
+              $status = isset($stu['status']) && $stu['status'] !== null ? (string)$stu['status'] : 'Active';
+              $phone_raw = $stu['phone'] ?? $stu['alt_phone'] ?? '—';
+              $phone = htmlspecialchars((string)$phone_raw);
+              $name = htmlspecialchars((string)($stu['name'] ?? '—'));
+              $initial = strtoupper(substr((string)($stu['name'] ?? ' '), 0, 1));
+              $id_attr = htmlspecialchars($stu['id'] ?? '');
             ?>
-            <tr class="clickable-row"
-                data-id="<?php echo $stu['id']; ?>"
-                data-batch="<?php echo htmlspecialchars($batchNm); ?>">
+            <tr class="clickable-row" data-id="<?php echo $id_attr; ?>">
               <td><?php echo $i; ?></td>
               <td>
                 <div class="d-flex align-items-center gap-2">
                   <div class="avatar" style="width:32px;height:32px;font-size:.8rem">
-                    <?php echo strtoupper(substr($stu['name'],0,1)); ?>
+                    <?php echo $initial; ?>
                   </div>
                   <div>
-                    <div class="fw-semibold"><?php echo htmlspecialchars($stu['name']); ?></div>
-                    <!-- Removed duplicate batch here; show a subtle secondary line (category) -->
-                    <small class="text-muted"><?php echo htmlspecialchars($category); ?></small>
+                    <div class="fw-semibold"><?php echo $name; ?></div>
                   </div>
                 </div>
               </td>
-              <td><span class="badge text-bg-light"><?php echo htmlspecialchars($level); ?></span></td>
-              <td><?php echo htmlspecialchars($batchNm !== '' ? $batchNm : '—'); ?></td>
-              <td><?php echo htmlspecialchars($category); ?></td>
-              <td class="text-end">
-  <span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($total,2); ?></span>
-</td>
+
+              <td><?php echo $phone; ?></td>
+
+              <td class="text-end"><span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($total,2); ?></span></td>
 
               <td class="text-end">
-  <?php if($due>0): ?>
-    <span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($due,2); ?></span>
-  <?php else: ?>
-    <span class="paid-pill">Paid</span>
-  <?php endif; ?>
-</td>
+                <?php if($remaining>0): ?>
+                  <span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($remaining,2); ?></span>
+                <?php else: ?>
+                  <span class="paid-pill">Paid</span>
+                <?php endif; ?>
+              </td>
 
               <td class="text-center">
                 <?php if($status==='Active'): ?>
@@ -249,16 +227,17 @@ if (!empty($students)) {
                   <span class="status-badge status-deactive">Deactive</span>
                 <?php endif; ?>
               </td>
+
               <td class="text-center">
                 <div class="row-actions btn-group">
-                  <a href="<?php echo base_url('superadmin/student_details/'.$stu['id']); ?>" class="btn btn-ghost btn-sm" title="View"><i class="bi bi-eye"></i></a>
-                  <a href="<?php echo base_url('superadmin/student_edit/'.$stu['id']); ?>" class="btn btn-ghost btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                  <button class="btn btn-ghost btn-sm text-danger" data-act="del" data-id="<?php echo $stu['id']; ?>" title="Delete"><i class="bi bi-trash"></i></button>
+                  <a href="<?php echo base_url('superadmin/student_details/'.urlencode($stu['id'] ?? '')); ?>" class="btn btn-ghost btn-sm" title="View"><i class="bi bi-eye"></i></a>
+                  <a href="<?php echo base_url('superadmin/student_edit/'.urlencode($stu['id'] ?? '')); ?>" class="btn btn-ghost btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                  <button class="btn btn-ghost btn-sm text-danger" data-act="del" data-id="<?php echo $id_attr; ?>" title="Delete"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
           <?php endforeach; else: ?>
-            <tr><td colspan="9" class="text-center py-4">No students found</td></tr>
+            <tr><td colspan="7" class="text-center py-4">No students found</td></tr>
           <?php endif; ?>
           </tbody>
         </table>
@@ -270,35 +249,32 @@ if (!empty($students)) {
       <?php if(!empty($students)): foreach($students as $stu):
         $total = (float)($stu['total_fees'] ?? 0);
         $paid  = (float)($stu['paid_amount'] ?? 0);
-        $due   = max(0, $total - $paid);
-        $status = $stu['status'] ?? 'Active';
-        $batchNm = trim($stu['batch_name'] ?? '');
+        $remaining = isset($stu['remaining_fees']) ? (float)$stu['remaining_fees'] : max(0, $total - $paid);
+        $status = isset($stu['status']) && $stu['status'] !== null ? (string)$stu['status'] : 'Active';
+        $phone_mobile = htmlspecialchars((string)($stu['phone'] ?? $stu['alt_phone'] ?? '—'));
       ?>
-      <div class="card-lite p-3" data-batch="<?php echo htmlspecialchars($batchNm); ?>">
+      <div class="card-lite p-3" data-id="<?php echo htmlspecialchars($stu['id'] ?? ''); ?>">
         <div class="d-flex align-items-start justify-content-between">
           <div class="d-flex align-items-center gap-2">
-            <div class="avatar" style="width:36px;height:36px"><?php echo strtoupper(substr($stu['name'],0,1)); ?></div>
+            <div class="avatar" style="width:36px;height:36px"><?php echo strtoupper(substr((string)($stu['name'] ?? ' '),0,1)); ?></div>
             <div>
-              <div class="fw-bold"><?php echo htmlspecialchars($stu['name']); ?></div>
-              <!-- Show level instead of repeating batch -->
-              <div class="text-muted small"><?php echo htmlspecialchars($stu['student_progress_category']); ?></div>
+              <div class="fw-bold"><?php echo htmlspecialchars((string)($stu['name'] ?? '—')); ?></div>
+              <div class="text-muted small"><?php echo $phone_mobile; ?></div>
             </div>
           </div>
-          <span class="status-badge <?php echo $status==='Active'?'status-active':($status==='Pending'?'status-pending':'status-deactive'); ?>"><?php echo $status; ?></span>
+          <span class="status-badge <?php echo $status==='Active'?'status-active':($status==='Pending'?'status-pending':'status-deactive'); ?>"><?php echo htmlspecialchars($status); ?></span>
         </div>
         <div class="mt-2 small">
-          <div><i class="bi bi-collection me-1"></i><?php echo htmlspecialchars($stu['category'] ?? '—'); ?></div>
-          <div><i class="bi bi-layers me-1"></i><?php echo htmlspecialchars($batchNm !== '' ? $batchNm : '—'); ?></div>
-<div><i class="bi bi-cash me-1"></i>
-  Total: <span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($total,2); ?></span>
-  <?php echo $due>0
-    ? ' • <span class="fee-pill"><span class="rupee">&#8377;</span>'.number_format($due,2).'</span>'
-    : ' • <span class="paid-pill">Paid</span>'; ?>
-</div>
+          <div><i class="bi bi-cash me-1"></i>
+            Total: <span class="fee-pill"><span class="rupee">&#8377;</span><?php echo number_format($total,2); ?></span>
+            <?php echo $remaining>0
+              ? ' • <span class="fee-pill"><span class="rupee">&#8377;</span>'.number_format($remaining,2).'</span>'
+              : ' • <span class="paid-pill">Paid</span>'; ?>
+          </div>
         </div>
         <div class="d-flex gap-2 mt-3">
-          <a class="btn btn-ghost w-100" href="<?php echo base_url('superadmin/student_details/'.$stu['id']); ?>"><i class="bi bi-eye me-1"></i>View</a>
-          <a class="btn btn-ghost w-100" href="<?php echo base_url('superadmin/student_edit/'.$stu['id']); ?>"><i class="bi bi-pencil me-1"></i>Edit</a>
+          <a class="btn btn-ghost w-100" href="<?php echo base_url('superadmin/student_details/'.urlencode($stu['id'] ?? '')); ?>"><i class="bi bi-eye me-1"></i>View</a>
+          <a class="btn btn-ghost w-100" href="<?php echo base_url('superadmin/student_edit/'.urlencode($stu['id'] ?? '')); ?>"><i class="bi bi-pencil me-1"></i>Edit</a>
         </div>
       </div>
       <?php endforeach; endif; ?>
@@ -325,46 +301,38 @@ if (!empty($students)) {
       });
     });
 
-    // ===== Filters & Search
+    // ===== Filters & Search (batch filter removed)
     const searchInput = document.getElementById('searchBox');
-    const batchFilter = document.getElementById('batchFilter');
 
     function normalize(s){ return (s||'').toString().toLowerCase(); }
 
-    function rowMatches(tr, q, batch){
+    function rowMatches(tr, q){
       const text = normalize(tr.innerText);
-      const rowBatch = (tr.getAttribute('data-batch') || '').toLowerCase();
-      const qOk = text.includes(q);
-      const bOk = !batch || rowBatch === batch.toLowerCase();
-      return qOk && bOk;
+      return text.includes(q);
     }
 
-    function cardMatches(card, q, batch){
+    function cardMatches(card, q){
       const text = normalize(card.innerText);
-      const rowBatch = (card.getAttribute('data-batch') || '').toLowerCase();
-      const qOk = text.includes(q);
-      const bOk = !batch || rowBatch === batch.toLowerCase();
-      return qOk && bOk;
+      return text.includes(q);
     }
 
     function filterList(){
       const q = normalize(searchInput.value);
-      const batch = batchFilter.value;
 
       // table
       let n=0;
       document.querySelectorAll('#studentsTable tbody tr').forEach((tr)=>{
-        const show = rowMatches(tr, q, batch);
+        const show = rowMatches(tr, q);
         tr.style.display = show ? '' : 'none';
       });
       // re-number visible rows
       document.querySelectorAll('#studentsTable tbody tr').forEach((tr)=>{
-        if (tr.style.display!=='none'){ n++; tr.querySelector('td:first-child').textContent = n; }
+        if (tr.style.display!=='none'){ n++; const first = tr.querySelector('td:first-child'); if(first) first.textContent = n; }
       });
 
       // cards
       document.querySelectorAll('#studentCards .card-lite').forEach(card=>{
-        card.style.display = cardMatches(card, q, batch) ? '' : 'none';
+        card.style.display = cardMatches(card, q) ? '' : 'none';
       });
 
       // counts based on visible rows
@@ -373,9 +341,8 @@ if (!empty($students)) {
     }
 
     searchInput.addEventListener('input', filterList);
-    batchFilter.addEventListener('change', filterList);
     document.getElementById('clearSearch').addEventListener('click', ()=>{
-      searchInput.value=''; batchFilter.value=''; filterList();
+      searchInput.value=''; filterList();
     });
     window.addEventListener('load', ()=>{ filterList(); });
 
@@ -405,12 +372,11 @@ if (!empty($students)) {
       if(!confirm('Delete this student?')) return;
       const id = btn.getAttribute('data-id');
       // TODO: replace with AJAX -> controller; for now remove row visually + corresponding card
-      const tr = btn.closest('tr'); 
+      const tr = btn.closest('tr');
       if (tr) {
-        const batch = tr.getAttribute('data-batch') || '';
         const name = tr.querySelector('td:nth-child(2) .fw-semibold')?.textContent || '';
         tr.remove();
-        // remove matching mobile card by name + batch hint
+        // remove matching mobile card by name
         document.querySelectorAll('#studentCards .card-lite').forEach(card=>{
           if ((card.innerText||'').includes(name)) card.remove();
         });

@@ -57,18 +57,23 @@ class Leave extends CI_Controller
             'status' => 'pending'
         ];
 
+
         if ($this->Leave_model->add_leave($data)) {
             $leave_id = $this->db->insert_id();
 
-            // Create notification
-            $notif = [
-                'user_id' => null, // null = broadcast
-                'type' => 'leave_request',
-                'title' => 'New Leave Request',
-                'message' => 'New leave from ' . $data['applicant_name'] . ' (' . $data['role'] . ')',
-                'item_id' => $leave_id
-            ];
-            $this->Notifications_model->create_notification($notif);
+            // ✅ Use the same universal notification system
+            $this->load->model('AetherPulseModel');
+            // ✅ Define title and message before using
+            $title = 'New Leave Request';
+            $message = 'A new leave request has been submitted by ' .
+                htmlspecialchars($data['applicant_name']) .
+                ' (' . htmlspecialchars($data['role']) . ') from ' .
+                date('d M Y', strtotime($data['from_date'])) . ' to ' .
+                date('d M Y', strtotime($data['to_date'])) . '.';
+
+            $this->AetherPulseModel->addNotification('Leave', $title, $message, 'all');
+
+
 
             $this->session->set_flashdata('message', 'success');
             $this->session->set_flashdata('msg_text', 'Leave applied successfully!');
@@ -98,14 +103,22 @@ class Leave extends CI_Controller
         $this->Leave_model->update_status($leave_id, $action);
 
         // Notification for status change
-        $notif = [
-            'user_id' => null,
-            'type' => 'leave_status',
-            'title' => 'Leave ' . ucfirst($action),
-            'message' => 'Leave #' . $leave_id . ' has been ' . $action,
-            'item_id' => $leave_id
-        ];
-        $this->Notifications_model->create_notification($notif);
+        // $notif = [
+        //     'user_id' => null,
+        //     'type' => 'leave_status',
+        //     'title' => 'Leave ' . ucfirst($action),
+        //     'message' => 'Leave #' . $leave_id . ' has been ' . $action,
+        //     'item_id' => $leave_id
+        // ];
+        // $this->Notifications_model->create_notification($notif);
+        // ✅ Notification block added here
+        $this->load->model('AetherPulseModel');
+        $leave_name = $leave->applicant_name ?? 'Applicant';
+
+        $title = 'Leave ' . ucfirst($action);
+        $message = 'Leave request from ' . htmlspecialchars($leave_name) . ' (' . $leave->leave_type . ') has been ' . $action . '.';
+
+        $this->AetherPulseModel->addNotification('Leave', $title, $message);
 
         redirect('Leave');
     }

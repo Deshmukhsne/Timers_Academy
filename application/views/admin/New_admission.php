@@ -269,9 +269,9 @@
 <body>
 
     <!-- Sidebar -->
-    <?php $this->load->view('admin/Include/Sidebar') ?>
+    <?php $this->load->view('superadmin/Include/Sidebar') ?>
     <!-- Navbar -->
-    <?php $this->load->view('admin/Include/Navbar') ?>
+    <?php $this->load->view('superadmin/Include/Navbar') ?>
 
     <!-- Main Content Wrapper -->
     <div class="content-wrapper" id="contentWrapper">
@@ -731,7 +731,6 @@
         });
     </script>
 
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     // grab the inputs
@@ -832,7 +831,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // 🔹 Fetch centers
         function fetchCenters() {
             $.ajax({
-                url: baseUrl + "Admission/get_centers_in_admin_side/",
+                url: baseUrl + "Admission/get_centers",
                 method: "GET",
                 dataType: "json",
                 success: function (data) {
@@ -1031,14 +1030,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         // Build facility cards
                         Object.keys(grouped).forEach(facilityName => {
+                            //                 const options = grouped[facilityName]
+                            //                     .map(fac => `
+                            //   <option value="${fac.rent_amount}" 
+                            //           data-id="${fac.id}" 
+                            //           data-date="${fac.rent_date || '-'}">
+                            //     ${fac.subtype_name || "N/A"} (₹${fac.rent_amount})
+                            //   </option>`)
+                            //                     .join("");
+
                             const options = grouped[facilityName]
                                 .map(fac => `
-              <option value="${fac.rent_amount}" 
-                      data-id="${fac.id}" 
-                      data-date="${fac.rent_date || '-'}">
-                ${fac.subtype_name || "N/A"} (₹${fac.rent_amount})
-              </option>`)
+      <option value="${fac.rent_amount}" 
+              data-id="${fac.id}" 
+              data-date="${fac.rent_date || '-'}"
+              data-name="${fac.subtype_name || "N/A"}">
+        ${fac.subtype_name || "N/A"}
+      </option>`)
                                 .join("");
+
 
                             const facilityId = "facilityCheckbox_" + facilityName.replace(/\s+/g, '_');
 
@@ -1192,32 +1202,63 @@ document.addEventListener("DOMContentLoaded", function () {
             formData.append('payment_method', $('input[name="paymentMethod"]:checked').val());
 
             // Add facilities
+            // $('.facility-checkbox:checked').each(function (i) {
+            //     const facilityCard = $(this).closest('.facility-card');
+            //     const facilityType = facilityCard.data('facility');
+            //     let amount = parseFloat($('#additionalFees').val()) || 0; // <-- changed to let
+
+            //     let details = '';
+
+            //     switch (facilityType) {
+            //         case 'locker':
+            //             details = facilityCard.find('.locker-number option:selected').text();
+            //             amount = facilityCard.find('.locker-size').val() || 0;
+            //             break;
+            //         case 'racket':
+            //             details = facilityCard.find('.racket-type option:selected').text();
+            //             amount = facilityCard.find('.racket-type').val() || 0;
+            //             break;
+            //         case 'shoe':
+            //             details = facilityCard.find('.shoe-size option:selected').text();
+            //             amount = facilityCard.find('.shoe-size').val() || 0;
+            //             break;
+            //     }
+
+            //     formData.append(`facilities[${i}][name]`, facilityType);
+            //     formData.append(`facilities[${i}][details]`, details);
+            //     formData.append(`facilities[${i}][amount]`, amount);
+            // });
+
+            // $('.facility-checkbox:checked').each(function (i) {
+            //     const facilityCard = $(this).closest('.facility-card');
+            //     const facilityType = facilityCard.data('facility');
+            //     const subtypeSelect = facilityCard.find('.facility-subtype');
+            //     const selectedOption = subtypeSelect.find('option:selected');
+
+            //     const details = selectedOption.text(); // e.g. "Small (₹100)"
+            //     const amount = parseFloat(selectedOption.val()) || 0;
+
+            //     formData.append(`facilities[${i}][name]`, facilityType);
+            //     formData.append(`facilities[${i}][details]`, details);
+            //     formData.append(`facilities[${i}][amount]`, amount);
+            // });
+
             $('.facility-checkbox:checked').each(function (i) {
                 const facilityCard = $(this).closest('.facility-card');
                 const facilityType = facilityCard.data('facility');
-                let amount = parseFloat($('#additionalFees').val()) || 0; // <-- changed to let
+                const subtypeSelect = facilityCard.find('.facility-subtype');
+                const selectedOption = subtypeSelect.find('option:selected');
 
-                let details = '';
-
-                switch (facilityType) {
-                    case 'locker':
-                        details = facilityCard.find('.locker-number option:selected').text();
-                        amount = facilityCard.find('.locker-size').val() || 0;
-                        break;
-                    case 'racket':
-                        details = facilityCard.find('.racket-type option:selected').text();
-                        amount = facilityCard.find('.racket-type').val() || 0;
-                        break;
-                    case 'shoe':
-                        details = facilityCard.find('.shoe-size option:selected').text();
-                        amount = facilityCard.find('.shoe-size').val() || 0;
-                        break;
-                }
+                const details = selectedOption.data('name') || ''; // ✅ only subtype text
+                const amount = parseFloat(selectedOption.val()) || 0;
 
                 formData.append(`facilities[${i}][name]`, facilityType);
                 formData.append(`facilities[${i}][details]`, details);
                 formData.append(`facilities[${i}][amount]`, amount);
             });
+
+
+
 
             $.ajax({
                 url: '<?= base_url('Admission/save') ?>',
@@ -1235,8 +1276,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             contentType: false,
                             success: function (studentResponse) {
                                 if (studentResponse.status === 'success') {
-                                   
-                                    window.location.href = '<?= base_url('newreceipt?student_id=') ?>' + response.student_id;
+                                    window.location.href = '<?= base_url('receipt?student_id=') ?>' + response.student_id;
                                 } else {
                                     alert('Student API failed: ' + studentResponse.message);
                                 }

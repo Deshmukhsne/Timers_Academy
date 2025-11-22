@@ -1,63 +1,102 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Staff_salary_model extends CI_Model {
+class Staff_salary_model extends CI_Model
+{
+    private $table = 'staff_salary';
 
-    private $table_name = 'staff_salary';
-
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_all_salary_records() {
-        $this->db->select('ss.*, s.name, s.email, s.role, s.contact');
-        $this->db->from($this->table_name.' ss');
-        $this->db->join('staff s', 'ss.id = s.id', 'left'); // FK is `id`
-        $this->db->where('ss.status !=', 'Deleted');
-        $this->db->order_by('ss.sr_no', 'DESC');
-        return $this->db->get()->result_array();
+    /**
+     * Get the latest salary record for a staff member
+     */
+    public function get_salary_by_staff_id($staff_id)
+{
+    // Try to fetch the most recent non-pending record first
+    $row = $this->db
+        ->where('staff_id', $staff_id)
+        ->where_in('status', ['Paid', 'Partially Paid'])
+        ->order_by('created_at', 'DESC')
+        ->limit(1)
+        ->get($this->table)
+        ->row_array();
+
+    // If no Paid record exists, fallback to latest Pending
+    if (!$row) {
+        $row = $this->db
+            ->where('staff_id', $staff_id)
+            ->order_by('created_at', 'DESC')
+            ->limit(1)
+            ->get($this->table)
+            ->row_array();
     }
 
-    public function get_salary_by_staff_id($staff_id) {
-        return $this->db->get_where($this->table_name, ['id' => $staff_id])->row_array();
+    return $row;
+}
+
+    /**
+     * Add new salary record
+     */
+    public function add_salary_record($data)
+    {
+        $data['created_at'] = $data['created_at'] ?? date('Y-m-d H:i:s');
+        $data['updated_at'] = $data['updated_at'] ?? date('Y-m-d H:i:s');
+        return $this->db->insert($this->table, $data);
     }
 
-    public function add_salary_record($data) {
-        // Ensure defaults
-        $data = array_merge([
-            'hours_worked' => 0,
-            'days_present' => 0,
-            'sessions'     => 0,
-            'hourly_rate'  => 0.00,
-            'total_salary' => 0.00,
-            'status'       => 'Pending'
-        ], $data);
-        return $this->db->insert($this->table_name, $data);
+    /**
+     * Update an existing salary record — only the latest Pending one
+     */
+   public function update_salary_record($staff_id, $data)
+{
+    $data['updated_at'] = date('Y-m-d H:i:s');
+
+    // Try updating the pending record first
+    $this->db
+        ->where('staff_id', $staff_id)
+        ->where('status', 'Pending')
+        ->order_by('created_at', 'DESC')
+        ->limit(1)
+        ->update($this->table, $data);
+
+    if ($this->db->affected_rows() === 0) {
+        // If no pending found, update the latest record instead
+        $this->db
+            ->where('staff_id', $staff_id)
+            ->order_by('created_at', 'DESC')
+            ->limit(1)
+            ->update($this->table, $data);
     }
 
-    public function update_salary_record($staff_id, $data) {
-        $this->db->where('id', $staff_id);
-        return $this->db->update($this->table_name, $data);
+    return true;
+}
+
+    /**
+     * Delete all salary records for a given staff (HARD DELETE)
+     */
+    public function delete_salary_record($staff_id)
+    {
+        return $this->db
+            ->where('staff_id', $staff_id)
+            ->delete($this->table);
     }
 
-    public function delete_salary_record($staff_id) {
-        $this->db->where('id', $staff_id);
-        return $this->db->delete($this->table_name);
-    }
-
-    public function mark_as_paid($staff_id, $hours, $days, $sessions, $rate, $total_salary) {
-        $update_data = [
-            'hours_worked' => $hours,
-            'days_present' => $days,
-            'sessions'     => $sessions,
-            'hourly_rate'  => $rate,
-            'total_salary' => $total_salary,
-            'status'       => 'Paid',
-            'paid_at'      => date('Y-m-d H:i:s'),
-            'updated_at'   => date('Y-m-d H:i:s'),
-        ];
-        $this->db->where('id', $staff_id);
-        return $this->db->update($this->table_name, $update_data);
+    /**
+     * Get all salary records joined with staff table
+     */
+    public function get_all_salary_records()
+    {
+        return $this->db
+            ->select('ss.*, s.name, s.email, s.role, s.contact')
+            ->from("{$this->table} ss")
+            ->join('staff s', 'ss.staff_id = s.id', 'left')
+            ->where('ss.status !=', 'Deleted')
+            ->order_by('ss.created_at', 'DESC')
+            ->get()
+            ->result_array();
     }
 }

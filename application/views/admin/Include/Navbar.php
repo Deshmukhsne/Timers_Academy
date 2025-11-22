@@ -174,6 +174,22 @@
         .profile-icon img:hover {
             transform: scale(1.1);
         }
+
+        #navBellCount {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            font-size: 0.65rem;
+            padding: 0.18rem 0.38rem;
+            border-radius: 999px;
+            background: #dc3545;
+            /* red background */
+            color: #fff;
+            display: none;
+            /* hidden by default */
+            line-height: 1;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        }
     </style>
 </head>
 
@@ -187,9 +203,15 @@
                 </button>
             </div>
             <div class="d-flex align-items-center position-relative">
-                <div class="notification-icon" id="notificationIcon">
+                <!-- <div class="notification-icon" id="notificationIcon">
                     <i class="bi bi-bell-fill"></i>
+                </div> -->
+                <div class="notification-icon" id="notificationIcon">
+                    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                    <span id="navBellCount" aria-hidden="true">0</span> <!-- ✅ Red badge -->
+                    <span id="srNotifAnnounce" class="sr-only" aria-live="polite"></span>
                 </div>
+
                 <div class="profile-icon ms-3">
                     <a href="<?php echo base_url('admin/profile'); ?>">
                         <img src="<?php echo base_url('assets/Images/timeersbadmintonacademy_logo.png'); ?>"
@@ -220,95 +242,132 @@
 
 
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // Notification dropdown functionality
-        const notificationIcon = document.getElementById('notificationIcon');
-        const notificationDropdown = document.getElementById('notificationDropdown');
-        const closeNotification = document.getElementById('closeNotification');
-        const notificationList = document.getElementById('notificationList');
-        const notifEmpty = document.getElementById('notifEmpty');
+        document.addEventListener('DOMContentLoaded', () => {
+            // Notification dropdown functionality
+            const notificationIcon = document.getElementById('notificationIcon');
+            const notificationDropdown = document.getElementById('notificationDropdown');
+            const closeNotification = document.getElementById('closeNotification');
+            const notificationList = document.getElementById('notificationList');
+            const notifEmpty = document.getElementById('notifEmpty');
 
-        // API endpoints (adjust if needed)
-        const API_LIST = '<?= base_url("notifications/list_unread") ?>';
+            // API endpoints (adjust if needed)
+            // const API_LIST = '<?= base_url("notifications/list_unread") ?>';
+            // // Updated endpoints to point to your new controller:
+            const API_UNREAD_COUNT = '<?= base_url("NovaBeaconController/unread_count") ?>';
+            const API_LIST = '<?= base_url("NovaBeaconController/list_unread") ?>';
+            const API_MARK_READ = '<?= base_url("NovaBeaconController/mark_read") ?>';
 
-        function escapeHtml(s) { return (s||'').replace(/[&<>"'`]/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;' }[m])); }
-        function timeAgo(date) {
-            const now = new Date();
-            const then = new Date(date.replace(' ', 'T'));
-            const diff = Math.floor((now - then) / 1000);
-            if (diff < 60) return diff + 's ago';
-            if (diff < 3600) return Math.floor(diff/60) + 'm ago';
-            if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
-            return then.toLocaleDateString();
-        }
-
-        function renderNotifications(list) {
-            notificationList.innerHTML = '';
-            if (!list || list.length === 0) {
-                notifEmpty.style.display = '';
-                notificationList.appendChild(notifEmpty);
-                return;
+            function escapeHtml(s) {
+                return (s || '').replace(/[&<>"'`]/g, (m) => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                    '`': '&#96;'
+                } [m]));
             }
-            notifEmpty.style.display = 'none';
-            list.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'notification-item';
-                div.innerHTML = `<div><strong>${escapeHtml(item.title||'')}</strong><p>${escapeHtml(item.message||'')}</p></div><span class="time">${timeAgo(item.created_at)}</span>`;
-                notificationList.appendChild(div);
-            });
-        }
 
-        function fetchNotifications() {
-            fetch(API_LIST)
-                .then(res => res.json())
-                .then(list => renderNotifications(list))
-                .catch(() => renderNotifications([]));
-        }
+            function timeAgo(date) {
+                const now = new Date();
+                const then = new Date(date.replace(' ', 'T'));
+                const diff = Math.floor((now - then) / 1000);
+                if (diff < 60) return diff + 's ago';
+                if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+                if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+                return then.toLocaleDateString();
+            }
 
-        if (notificationIcon && notificationDropdown && closeNotification) {
-            notificationIcon.addEventListener('click', (event) => {
-                event.stopPropagation();
-                notificationDropdown.style.display = notificationDropdown.style.display === 'block' ? 'none' : 'block';
-                if (notificationDropdown.style.display === 'block') fetchNotifications();
-            });
+            function renderNotifications(list) {
+                notificationList.innerHTML = '';
+                if (!list || list.length === 0) {
+                    notifEmpty.style.display = '';
+                    notificationList.appendChild(notifEmpty);
+                    return;
+                }
+                notifEmpty.style.display = 'none';
+                list.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'notification-item';
+                    div.innerHTML = `<div><strong>${escapeHtml(item.title||'')}</strong><p>${escapeHtml(item.message||'')}</p></div><span class="time">${timeAgo(item.created_at)}</span>`;
+                    notificationList.appendChild(div);
+                });
+            }
 
-            closeNotification.addEventListener('click', () => {
-                notificationDropdown.style.display = 'none';
-            });
+            function fetchNotifications() {
+                fetch(API_LIST)
+                    .then(res => res.json())
+                    .then(list => renderNotifications(list))
+                    .then(() => {
+                        // Fetch unread count too
+                        fetch(API_UNREAD_COUNT)
+                            .then(res => res.json())
+                            .then(data => showBadge(Number(data.count || 0)))
+                            .catch(() => showBadge(0));
+                    })
 
-            window.addEventListener('click', (event) => {
-                if (!notificationIcon.contains(event.target) && !notificationDropdown.contains(event.target)) {
+                    .catch(() => renderNotifications([]));
+            }
+
+            if (notificationIcon && notificationDropdown && closeNotification) {
+                notificationIcon.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    notificationDropdown.style.display = notificationDropdown.style.display === 'block' ? 'none' : 'block';
+                    if (notificationDropdown.style.display === 'block') fetchNotifications();
+                });
+
+                closeNotification.addEventListener('click', () => {
                     notificationDropdown.style.display = 'none';
-                }
-            });
-        }
+                });
 
-        // Sidebar toggle functionality (unchanged)
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('sidebar');
-        const navbar = document.querySelector('.navbar');
-        const contentWrapper = document.getElementById('contentWrapper'); 
+                window.addEventListener('click', (event) => {
+                    if (!notificationIcon.contains(event.target) && !notificationDropdown.contains(event.target)) {
+                        notificationDropdown.style.display = 'none';
+                    }
+                });
+            }
 
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
-                    // Mobile behavior
-                    if (sidebar) {
-                        sidebar.classList.toggle('active');
-                        navbar.classList.toggle('sidebar-hidden', !sidebar.classList.contains('active'));
+            // Sidebar toggle functionality (unchanged)
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const navbar = document.querySelector('.navbar');
+            const contentWrapper = document.getElementById('contentWrapper');
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        // Mobile behavior
+                        if (sidebar) {
+                            sidebar.classList.toggle('active');
+                            navbar.classList.toggle('sidebar-hidden', !sidebar.classList.contains('active'));
+                        }
+                    } else {
+                        // Desktop behavior - minimize/maximize
+                        if (sidebar && contentWrapper) {
+                            const isMinimized = sidebar.classList.toggle('minimized');
+                            navbar.classList.toggle('sidebar-minimized', isMinimized);
+                            contentWrapper.classList.toggle('minimized', isMinimized);
+                        }
                     }
-                } else {
-                    // Desktop behavior - minimize/maximize
-                    if (sidebar && contentWrapper) {
-                        const isMinimized = sidebar.classList.toggle('minimized');
-                        navbar.classList.toggle('sidebar-minimized', isMinimized);
-                        contentWrapper.classList.toggle('minimized', isMinimized);
-                    }
-                }
-            });
-        }
-    });
+                });
+            }
+        });
     </script>
+    <script>
+        function showBadge(count) {
+            const navBellCount = document.getElementById('navBellCount');
+            if (!navBellCount) return;
+
+            if (count > 0) {
+                navBellCount.style.display = 'inline-block';
+                navBellCount.textContent = count;
+            } else {
+                navBellCount.style.display = 'none';
+                navBellCount.textContent = '0';
+            }
+        }
+    </script>
+
 </body>
 
 </html>

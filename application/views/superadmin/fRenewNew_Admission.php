@@ -10,20 +10,16 @@
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="icon" type="image/jpg" sizes="32x32" href="<?php echo base_url('assets\Images\timeersbadmintonacademy_logo.jpg'); ?>">
+    <link rel="icon" type="image/jpg" sizes="32x32"
+        href="<?php echo base_url('assets/Images/timeersbadmintonacademy_logo.jpg'); ?>">
 
     <style>
         :root {
             --accent: #ff4040;
-            /* Primary brand red */
             --accent-dark: #470000;
-            /* Deep maroon for depth and contrast */
             --muted: #f4f6f8;
-            /* Soft background gray */
             --text-dark: #111111;
-            /* Default text color */
             --text-light: #ffffff;
-            /* Light text for dark backgrounds */
         }
 
         body {
@@ -102,7 +98,6 @@
             border: none !important;
         }
 
-        /* Make all Font Awesome icons red */
         i.fas,
         i.far,
         i.fab {
@@ -147,7 +142,6 @@
 
         .filter-section {
             display: none;
-            /* Initially hidden */
             padding: 15px;
             background-color: #f8f9fa;
             border-radius: 5px;
@@ -197,7 +191,7 @@
     <div class="content-wrapper" id="contentWrapper">
         <div class="container-fluid mt-4">
             <div class="card shadow">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <h4 class="mb-0"><i class="fas fa-sync-alt mr-2"></i> Membership Renewals</h4>
                     <div>
                         <button class="btn btn-light btn-sm mr-2" id="filterBtn">
@@ -248,7 +242,6 @@
                             <thead class="thead-light">
                                 <tr>
                                     <th>Name</th>
-                                    <th>Plan</th>
                                     <th>Start Date</th>
                                     <th>End Date</th>
                                     <th>Renewal Date</th>
@@ -256,33 +249,17 @@
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <!-- Dynamic rows will be populated here -->
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                     </div>
-
-                    <!-- Pagination -->
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center mt-4">
-                            <li class="page-item disabled">
-                                <a class="page-link" href="#" tabindex="-1">Previous</a>
-                            </li>
-                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                            <li class="page-item"><a class="page-link" href="#">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#">3</a></li>
-                            <li class="page-item">
-                                <a class="page-link" href="#">Next</a>
-                            </li>
-                        </ul>
-                    </nav>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Renewal Confirmation Modal -->
-    <div class="modal fade" id="renewalModal" tabindex="-1" role="dialog" aria-labelledby="renewalModalLabel" aria-hidden="true">
+    <!-- Renewal Modal -->
+    <div class="modal fade" id="renewalModal" tabindex="-1" role="dialog" aria-labelledby="renewalModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -290,315 +267,136 @@
                     <button type="button" class="btn btn-light border-0" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
-
                 </div>
                 <div class="modal-body">
                     <p>Are you sure you want to renew the membership for <strong id="memberName"></strong>?</p>
-                    <p>Current Plan: <span id="currentPlan" class="font-weight-bold"></span></p>
                     <p>Renewal Date: <span id="renewalDate" class="font-weight-bold"></span></p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-
                     <button type="button" class="btn btn-primary" id="confirmRenewal">Proceed to Renewal</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
+    <!-- JS Scripts -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
     <script>
-        $(document).ready(function() {
-            // Sample data for the table
-            const renewalsData = [{
-                    id: 1,
-                    name: "Rajesh Kumar",
-                    plan: "Premium Monthly",
-                    startDate: "2023-10-01",
-                    endDate: "2023-11-01",
-                    renewalDate: "2023-11-02",
-                    status: "active"
-                },
-                {
-                    id: 2,
-                    name: "Priya Sharma",
-                    plan: "Basic Quarterly",
-                    startDate: "2023-09-15",
-                    endDate: "2023-12-15",
-                    renewalDate: "2023-12-16",
-                    status: "active"
-                },
-                {
-                    id: 3,
-                    name: "Amit Patel",
-                    plan: "VIP Yearly",
-                    startDate: "2022-12-01",
-                    endDate: "2023-12-01",
-                    renewalDate: "2023-12-02",
-                    status: "upcoming"
-                },
-                {
-                    id: 4,
-                    name: "Sneha Gupta",
-                    plan: "Premium Monthly",
-                    startDate: "2023-09-01",
-                    endDate: "2023-10-01",
-                    renewalDate: "2023-10-02",
-                    status: "expired"
-                },
-                {
-                    id: 5,
-                    name: "Vikram Singh",
-                    plan: "Basic Monthly",
-                    startDate: "2023-10-10",
-                    endDate: "2023-11-10",
-                    renewalDate: "2023-11-11",
-                    status: "active"
-                },
-                {
-                    id: 6,
-                    name: "Anjali Mehta",
-                    plan: "Premium Quarterly",
-                    startDate: "2023-08-01",
-                    endDate: "2023-11-01",
-                    renewalDate: "2023-11-02",
-                    status: "expired"
-                },
-                {
-                    id: 7,
-                    name: "Rahul Verma",
-                    plan: "VIP Monthly",
-                    startDate: "2023-10-15",
-                    endDate: "2023-11-15",
-                    renewalDate: "2023-11-16",
-                    status: "active"
-                },
-                {
-                    id: 8,
-                    name: "Neha Joshi",
-                    plan: "Basic Yearly",
-                    startDate: "2022-11-20",
-                    endDate: "2023-11-20",
-                    renewalDate: "2023-11-21",
-                    status: "upcoming"
-                }
-            ];
+        $(document).ready(function () {
+            let renewalsData = [];
 
-            // Initialize the page
-            function initializePage() {
-                populateTable(renewalsData);
+            fetchRenewalData();
 
-                // Add sidebar toggle functionality if needed
-                addSidebarToggle();
+            function fetchRenewalData() {
+                $.ajax({
+                    url: "<?php echo base_url('MemberController/getExpiringMembers'); ?>",
+                    type: "GET",
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.status === "success" && response.members.length > 0) {
+                            renewalsData = response.members.map(item => ({
+                                id: item.id,
+                                name: item.name,
+                                plan: item.plan_name || "N/A",
+                                startDate: item.plan_start_date || "N/A",
+                                endDate: item.plan_end_date || "N/A",
+                                renewalDate: item.plan_end_date || "N/A",
+                                status: getStatus(item.plan_end_date)
+                            }));
+                            populateTable(renewalsData);
+                        } else {
+                            populateTable([]);
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Error", "Failed to fetch data.", "error");
+                    }
+                });
             }
 
-            // Add sidebar toggle functionality
-            function addSidebarToggle() {
-                // Check if toggle button exists in the sidebar
-                const toggleBtn = $('#toggleSidebar');
-                if (toggleBtn.length > 0) {
-                    toggleBtn.on('click', function() {
-                        $('.sidebar').toggleClass('minimized');
-                        $('.navbar').toggleClass('sidebar-minimized');
-                        $('#contentWrapper').toggleClass('minimized');
-                    });
-                }
+            function getStatus(endDate) {
+                const today = new Date();
+                const end = new Date(endDate);
+                const diffDays = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+                if (diffDays < 0) return "expired";
+                if (diffDays <= 3) return "upcoming";
+                return "active";
             }
 
-            // Toggle filter section
-            $('#filterBtn').on('click', function() {
-                $('#filterSection').slideToggle();
-            });
-
-            // Populate table with data
             function populateTable(data) {
                 const tbody = $('#renewalsTable tbody');
                 tbody.empty();
-
                 if (data.length === 0) {
-                    tbody.append(`
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
-                                <i class="fas fa-info-circle fa-2x mb-2"></i><br>
-                                No records found matching your criteria
-                            </td>
-                        </tr>
-                    `);
+                    tbody.append(`<tr><td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i><br>No expiring members found
+                    </td></tr>`);
                     return;
                 }
 
                 data.forEach(item => {
-                    const statusClass = getStatusClass(item.status);
-                    const statusText = getStatusText(item.status);
-
                     const row = `
                         <tr>
                             <td>${item.name}</td>
-                            <td>${item.plan}</td>
                             <td>${formatDate(item.startDate)}</td>
                             <td>${formatDate(item.endDate)}</td>
                             <td>${formatDate(item.renewalDate)}</td>
-                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                            <td>
-                                <button class="btn btn-sm renew-btn renew-admission" data-id="${item.id}" data-name="${item.name}" data-plan="${item.plan}" data-renewal="${item.renewalDate}">
-                                    <i class="fas fa-sync-alt mr-1"></i> 
-                                </button>
-                                <button><i class="bi bi-stop-circle text-danger"></i>
-</button>
-                            </td>
-                        </tr>
-                    `;
+                            <td><span class="status-badge ${getStatusClass(item.status)}">${capitalize(item.status)}</span></td>
+                            <td><button class="btn btn-sm renew-btn renew-admission" data-id="${item.id}" data-name="${item.name}" data-plan="${item.plan}" data-renewal="${item.renewalDate}">
+                                <i class="fas fa-sync-alt mr-1"></i></button></td>
+                        </tr>`;
                     tbody.append(row);
                 });
             }
 
-            // Format date to display in table
-            function formatDate(dateString) {
-                const options = {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                };
-                return new Date(dateString).toLocaleDateString('en-US', options);
+            function formatDate(date) {
+                if (!date) return "N/A";
+                const d = new Date(date);
+                return d.toLocaleDateString("en-GB");
             }
 
-            // Get status class based on status value
+            function capitalize(str) {
+                return str.charAt(0).toUpperCase() + str.slice(1);
+            }
+
             function getStatusClass(status) {
-                switch (status) {
-                    case 'active':
-                        return 'status-active';
-                    case 'expired':
-                        return 'status-expired';
-                    case 'upcoming':
-                        return 'status-upcoming';
-                    default:
-                        return '';
-                }
+                if (status === "active") return "status-active";
+                if (status === "expired") return "status-expired";
+                if (status === "upcoming") return "status-upcoming";
+                return "";
             }
 
-            // Get status text based on status value
-            function getStatusText(status) {
-                switch (status) {
-                    case 'active':
-                        return 'Active';
-                    case 'expired':
-                        return 'Expired';
-                    case 'upcoming':
-                        return 'Upcoming Renewal';
-                    default:
-                        return '';
-                }
-            }
+         $(document).on("click", ".renew-admission", function () {
+    const memberId = $(this).data("id");  // ✅ Get member ID
+    const memberName = $(this).data("name");
+    const currentPlan = $(this).data("plan");
+    const renewalDate = $(this).data("renewal");
 
-            // Filter functionality
-            $('#applyFilters').on('click', function() {
-                const statusFilter = $('#statusFilter').val();
-                const planFilter = $('#planFilter').val();
-                const renewalDateFilter = $('#renewalDateFilter').val();
+    // Store the memberId temporarily (for use when confirming)
+    $("#confirmRenewal").data("member-id", memberId);
 
-                let filteredData = renewalsData;
+    $("#memberName").text(memberName);
+    $("#currentPlan").text(currentPlan);
+    $("#renewalDate").text(formatDate(renewalDate));
 
-                if (statusFilter) {
-                    filteredData = filteredData.filter(item => item.status === statusFilter);
-                }
+    $("#renewalModal").modal("show");
+});
 
-                if (planFilter) {
-                    filteredData = filteredData.filter(item =>
-                        item.plan.toLowerCase().includes(planFilter.toLowerCase())
-                    );
-                }
 
-                if (renewalDateFilter) {
-                    filteredData = filteredData.filter(item =>
-                        item.renewalDate === renewalDateFilter
-                    );
-                }
+           $("#confirmRenewal").on("click", function () {
+    const memberId = $(this).data("member-id"); // ✅ Get stored ID
 
-                populateTable(filteredData);
+    $(this).html('<i class="fas fa-spinner fa-spin mr-1"></i> Redirecting...')
+           .prop("disabled", true);
 
-                // Show success message if filters applied
-                if (statusFilter || planFilter || renewalDateFilter) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Filters Applied',
-                        text: `Found ${filteredData.length} record(s)`,
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
-                }
-            });
+    // Redirect to renewal page with member_id in query string
+    setTimeout(() => {
+        window.location.href = "<?= base_url('superadmin/fNew_Admission?member_id='); ?>" + memberId;
+    }, 1000);
+});
 
-            // Export functionality
-            $('#exportBtn').on('click', function() {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Data Exported',
-                    text: 'Renewal data has been exported successfully.',
-                    timer: 2000,
-                    showConfirmButton: false
-                });
-            });
-
-            // Renew admission button click
-            $(document).on('click', '.renew-admission', function() {
-                const memberId = $(this).data('id');
-                const memberName = $(this).data('name');
-                const currentPlan = $(this).data('plan');
-                const renewalDate = $(this).data('renewal');
-
-                // Set modal content
-                $('#memberName').text(memberName);
-                $('#currentPlan').text(currentPlan);
-                $('#renewalDate').text(formatDate(renewalDate));
-
-                // Show modal
-                $('#renewalModal').modal('show');
-            });
-
-            // Confirm renewal and redirect
-            $('#confirmRenewal').on('click', function() {
-                // Show loading state
-                $(this).html('<i class="fas fa-spinner fa-spin mr-1"></i> Redirecting...');
-                $(this).prop('disabled', true);
-
-                // Redirect to the specified URL after a short delay
-                setTimeout(function() {
-                    // window.location.href = 'http://localhost/Timers_Academy/superadmin/fNew_Admission';
-                    const base_url = "<?= base_url(); ?>"; // for CodeIgniter
-                    window.location.href = base_url + "superadmin/fNew_Admission";
-                }, 1000);
-            });
-
-            // Reset modal state when hidden
-            $('#renewalModal').on('hidden.bs.modal', function() {
-                $('#confirmRenewal').html('Proceed to Renewal');
-                $('#confirmRenewal').prop('disabled', false);
-            });
-
-            // Clear filters functionality
-            function clearFilters() {
-                $('#statusFilter').val('');
-                $('#planFilter').val('');
-                $('#renewalDateFilter').val('');
-                populateTable(renewalsData);
-            }
-
-            // Add clear filters button if needed
-            function addClearFiltersButton() {
-                const clearBtn = $('<button>')
-                    .addClass('btn btn-outline-secondary btn-sm ml-2')
-                    .html('<i class="fas fa-times mr-1"></i> Clear')
-                    .on('click', clearFilters);
-
-                $('#applyFilters').after(clearBtn);
-            }
-
-            // Initialize the page
-            initializePage();
         });
     </script>
 </body>

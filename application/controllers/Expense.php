@@ -11,6 +11,7 @@ class Expense extends CI_Controller
         $this->load->model('Notifications_model'); // For notifications
         $this->load->library('session');
     }
+    
 
     // Show Expenses Page
     // public function index()
@@ -206,4 +207,112 @@ class Expense extends CI_Controller
         $this->session->set_flashdata('error', 'Expense rejected!');
         redirect('superadmin/Expenses');
     }
+
+//     // Add this method in Expense.php
+// public function get_centers()
+// {
+//     $centers = $this->db->select('id, venue_name')
+//                         ->from('venues')
+//                         ->get()
+//                         ->result();
+
+//     echo json_encode($centers);
+// }
+// Expense.php  (add this method)
+public function get_centers()
+{
+    header('Content-Type: application/json');
+    $centers = $this->db->select('id, venue_name')
+                        ->from('venues')
+                        ->get()
+                        ->result_array();   // <-- array, not object
+
+    echo json_encode($centers);
+}
+// Expense.php
+// public function ajax_add()
+// {
+//     header('Content-Type: application/json');
+
+//     $post = $this->input->post();
+
+//     $data = [
+//         'center_id'   => $post['center_id'],
+//         'title'       => $post['item'],
+//         'description' => $post['desc'] ?? '',
+//         'amount'      => $post['amount'],
+//         'category'    => $post['category'] ?? '',
+//         'date'        => $post['date'] ?? date('Y-m-d'),
+//         'type'        => 'manual',
+//         'status'      => ($this->session->userdata('role') === 'superadmin') ? 'approved' : 'pending',
+//         'added_by'    => $this->session->userdata('user_id') ?? null,
+//         'created_at'  => date('Y-m-d H:i:s')
+//     ];
+
+//     $id = $this->Expense_model->insert_expense($data);
+
+//     if ($id) {
+//         // return the freshly inserted row (so client can push it)
+//         $data['id'] = $id;
+//         echo json_encode(['status'=>'success','expense'=>$data]);
+//     } else {
+//         echo json_encode(['status'=>'error','message'=>'Insert failed']);
+//     }
+// }
+
+public function ajax_add()
+{
+    header('Content-Type: application/json');
+
+    $post    = $this->input->post();
+    $user_id = $this->session->userdata('id');
+    $role    = $this->session->userdata('role');
+
+    $data = [
+        'center_id'   => $post['center_id'],
+        'title'       => $post['item'],
+        'description' => $post['desc'] ?? '',
+        'amount'      => $post['amount'],
+        'category'    => $post['category'] ?? '',
+        'date'        => $post['date'] ?? date('Y-m-d'),
+        'type'        => 'manual',
+        'status'      => ($role === 'superadmin') ? 'approved' : 'pending',
+        'added_by'    => $user_id,
+        'created_at'  => date('Y-m-d H:i:s')
+    ];
+
+    $id = $this->Expense_model->insert_expense($data);   // <-- your existing model
+
+    if ($id) {
+        // ---------- NOTIFICATIONS ----------
+        $this->load->model('Notifications_model');
+
+        $msg = "New expense: {$data['title']} (₹{$data['amount']}) at center #{$data['center_id']}";
+
+        // 1. Superadmin
+        $this->Notifications_model->create_notification([
+            'user_id' => null,
+            'type'    => 'expense_added',
+            'title'   => 'New Expense Added',
+            'message' => $msg,
+            'item_id' => $id
+        ]);
+
+        // 2. Admin who added (skip if superadmin)
+        if ($role !== 'superadmin') {
+            $this->Notifications_model->create_notification([
+                'user_id' => $user_id,
+                'type'    => 'expense_submitted',
+                'title'   => 'Expense Submitted',
+                'message' => 'Your expense has been submitted and is pending approval.',
+                'item_id' => $id
+            ]);
+        }
+
+        $data['id'] = $id;
+        echo json_encode(['status' => 'success', 'expense' => $data]);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'Insert failed']);
+    }
+}
 }

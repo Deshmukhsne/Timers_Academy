@@ -11,6 +11,8 @@ class Admin extends CI_Controller
         $this->load->helper('url');
         $this->load->model('Student_model'); // Load the Student_model
         $this->load->model('Notifications_model');
+         $this->load->model('FinanceModel');
+         
 
         // ✅ Block access if not logged in
         if (!$this->session->userdata('logged_in')) {
@@ -36,6 +38,23 @@ class Admin extends CI_Controller
 
         $this->load->view('admin/Dashboard');
     }
+    public function FinanceManagement2()
+	{
+
+		$center = $this->FinanceModel->getcenter();
+
+		$data['centerdata'] = $center;
+
+		$centerincomedata = $this->FinanceModel->getstudents();
+
+		$data['incomedata'] = $centerincomedata;
+
+		$centerexpensesdata = $this->FinanceModel->getExpensesWithCenter();
+
+		$data['expenses'] = $centerexpensesdata;
+
+		$this->load->view('superadmin/FinanceManagement2', $data);
+	}
 
     public function EventAndNotice()
     {
@@ -92,14 +111,17 @@ class Admin extends CI_Controller
 
         $this->load->model('Expense_model');
         $this->load->model('Center_model');
+        $this->load->model('FinanceModel');
 
         // logged-in admin’s center id from session
         $center_id = $this->session->userdata('id');
 
         $data['expenses'] = $this->Expense_model->get_expenses_by_center($center_id);
+        $data['centers'] = $this->db->get('venues')->result_array();
 
         // if you want admins to add expenses only for their own center → remove dropdown
         $data['centers'] = [$this->Center_model->get_center_by_id($center_id)];
+        
 
         $this->load->view('admin/Expenses', $data);
     }
@@ -707,7 +729,7 @@ class Admin extends CI_Controller
     }
 
     public function NAttendance()
-	{
-		$this->load->view('admin/NAttendance');
-	}
+    {
+        $this->load->view('admin/NAttendance');
+    }
 }

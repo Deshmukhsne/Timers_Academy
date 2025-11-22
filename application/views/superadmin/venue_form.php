@@ -780,7 +780,7 @@
                                         </div>
                                         <div class="form-group col-md-3">
                                             <label>Category/Name</label>
-                                            <input type="text" class="form-control" placeholder="e.g. Morning Slot">
+                                            <input type="text" class="form-control" placeholder="Add Category">
                                         </div>
                                         <div class="form-group col-md-1 text-center">
                                             <button type="button" class="btn btn-danger btn-sm remove-slot mt-4"><i class="fas fa-trash"></i></button>
@@ -798,7 +798,7 @@
                                         <!-- Row 1: Name, Duration, Period, Slot -->
                                         <div class="form-row">
                                             <div class="form-group col-md-3">
-                                                <label>MembershipName </label>
+                                                <label>Membership Name </label>
                                                 <input type="text" class="form-control" placeholder="Membership Name">
                                             </div>
                                             <div class="form-group col-md-2">
@@ -837,16 +837,12 @@
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label>Total Fees</label>
-                                                <input type="number" class="form-control" placeholder="Total Fees">
+                                                <input type="number" class="form-control" placeholder="Total Fees" readonly>
                                             </div>
-                                            <div class="form-group col-md-3">
-                                                <label>Number of Installments</label>
-                                                <input type="number" class="form-control installment-count" placeholder="Number of Installments">
-                                            </div>
+
 
 
                                         </div>
-                                        <div class="installment-amount-container mt-2"></div>
 
                                     </div>
                                 </div>
@@ -861,7 +857,7 @@
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button></button>
 
-                            <button type="button" class="btn btn-primary" id="saveVenue">Save Center</button>
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="saveVenue">Save Center</button>
                         </div>
                     </div>
                 </div>
@@ -885,7 +881,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" id="viewDashboard">Dashboard</button>
+
 
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 </div>
@@ -1287,15 +1283,7 @@
                         <label>Total Fees</label>
                             <input type="number" class="form-control" placeholder="Total Fees">
                         </div>
-                        <div class="form-group col-md-3">
-                            <label>Number of Installments</label>
-                                                <input type="number" class="form-control installment-count" placeholder="Number of Installments">
-                                            </div>
-
-
-                                        </div>
-                                        <div class="installment-amount-container mt-2"></div>
-                    </div>
+                      
                 </div>
             `);
             renderPlanPreview();
@@ -1412,24 +1400,20 @@
                 const membershipName = $(this).find('input').eq(0).val();
                 const duration = $(this).find('input').eq(1).val();
                 const period = $(this).find('select').val();
-                const slot = $(this).find('input').eq(3).val();
-                const registration = $(this).find('input').eq(4).val();
-                const coaching = $(this).find('input').eq(5).val();
-                const total = $(this).find('input').eq(6).val();
-                const installments = $(this).find('input').eq(7).val();
+                const registration = $(this).find('input').eq(2).val();
+                const coaching = $(this).find('input').eq(3).val();
+                const total = $(this).find('input').eq(4).val();
 
-                if (membershipName) {
-                    plans.push({
-                        membership_name: membershipName,
-                        duration: duration,
-                        period: period,
-                        slot: slot,
-                        registration_fees: registration,
-                        coaching_fees: coaching,
-                        total_fees: total,
-                        installments: installments
-                    });
-                }
+
+
+                plans.push({
+                    membership_name: membershipName,
+                    duration: duration,
+                    period: period,
+                    registration_fees: registration,
+                    coaching_fees: coaching,
+                    total_fees: total,
+                });
             });
 
             // ✅ Prepare data to send
@@ -1936,13 +1920,7 @@
                     <label>Total Fees</label>
                         <input type="number" class="form-control" placeholder="Total Fees">
                     </div>
-                    <div class="form-group col-md-3">
-                    <label>Number of Installments</label>
-                                                <input type="number" class="form-control installment-count" placeholder="Number of Installments">
-                                            </div>
-                                        </div>
-                                        <div class="installment-amount-container mt-2"></div>
-                </div>
+                    
             </div>
         `);
             });
@@ -2104,7 +2082,6 @@
                 <div class="form-group col-md-3">
                         <input type="number" class="form-control" placeholder="Total Fees">
                     </div>
-       <div class="installment-amount-container mt-2"></div>
             </div>
         </div>
     `);
@@ -2187,19 +2164,10 @@
                 <div class="court-slot-block mb-3 p-2 border rounded bg-light">
                     <h5>${membershipName} - ${duration} ${period} <small>${slot || ''}</small></h5>
                     <p>Registration: ₹${regFee || 0}, Coaching: ₹${coachingFee || 0}</p>
-                    <div class="installments-preview"></div>
                 </div>
             `);
 
-                    // Add installment details if any
-                    $(this).find('.installment-amount').each(function(index) {
-                        const amount = $(this).val() || 0;
-                        const dueDate = $(this).closest('.form-row').find('.installment-due-date').val() || '';
-                        const installmentDiv = $(`
-                    <p>Installment ${index + 1}: ₹${amount} ${dueDate ? ' - Due: ' + dueDate : ''}</p>
-                `);
-                        div.find('.installments-preview').append(installmentDiv);
-                    });
+
 
                     container.append(div);
                 }
@@ -2211,35 +2179,7 @@
         $(document).on('input change', '#editSlotContainer input', renderEditSlotPreview);
         $(document).on('change', '#editPlanContainer input, #editPlanContainer select', renderEditPlanPreview);
     </script>
-    <script>
-        document.addEventListener('input', function(e) {
-            if (e.target.classList.contains('installment-count')) {
-                const count = parseInt(e.target.value);
-                const container = e.target.closest('.plan-item').querySelector('.installment-amount-container');
-                container.innerHTML = ''; // clear old fields
 
-                if (!isNaN(count) && count > 0) {
-                    for (let i = 1; i <= count; i++) {
-                        const div = document.createElement('div');
-                        div.classList.add('form-row', 'mb-2');
-
-                        div.innerHTML = `
-                    <div class="form-group col-md-3">
-                        <label>Installment ${i} Amount</label>
-                        <input type="number" class="form-control installment-amount" placeholder="Enter installment amount ${i}">
-                    </div>
-                    <div class="form-group col-md-3">
-                        <label>Next Due Date ${i}</label>
-                        <input type="date" class="form-control installment-due-date">
-                    </div>
-                `;
-
-                        container.appendChild(div);
-                    }
-                }
-            }
-        });
-    </script>
     <script>
         // View venue functionality
         let currentVenue = null; // Store current venue data
@@ -2362,7 +2302,7 @@
                             venue.plans.map(p => `
                                 <div class="d-flex align-items-center mb-2">
                                     <i class="fas fa-star text-warning mr-2"></i>
-                                    <span>${p.membership_name} - ₹${p.total_fees} (${p.installments} installments)</span>
+                                    <span>${p.membership_name} - ₹${p.total_fees} )</span>
                                 </div>
                             `).join('') :
                             '<p class="text-muted">No plans added</p>'
@@ -2542,7 +2482,60 @@
 
         })(jQuery);
     </script>
+    <script>
+        // Function to calculate total fees for a specific plan item
+        function calculateTotal(planItem) {
+            const regInput = planItem.querySelector('input[placeholder="Registration Fees"]');
+            const coachInput = planItem.querySelector('input[placeholder="Coaching Fees"]');
+            const totalInput = planItem.querySelector('input[placeholder="Total Fees"]');
 
+            if (regInput && coachInput && totalInput) {
+                const reg = parseFloat(regInput.value) || 0;
+                const coach = parseFloat(coachInput.value) || 0;
+                const total = reg + coach;
+                totalInput.value = total.toFixed(2);
+            }
+        }
+
+        // Event delegation for dynamically created plan items
+        document.addEventListener('input', function(e) {
+            // Check if the input is a registration fee or coaching fee field
+            const target = e.target;
+            const placeholder = target.getAttribute('placeholder');
+
+            if (placeholder === 'Registration Fees' || placeholder === 'Coaching Fees') {
+                // Find the parent plan item
+                const planItem = target.closest('.plan-item');
+                if (planItem) {
+                    calculateTotal(planItem);
+                }
+            }
+        });
+
+        // Also calculate totals when new plans are added
+        $(document).on('click', '#addPlan, #editAddPlan', function() {
+            // Small delay to ensure the new plan is rendered
+            setTimeout(() => {
+                $('.plan-item').each(function() {
+                    calculateTotal(this);
+                });
+            }, 100);
+        });
+
+        // Calculate totals when the modal opens (for edit modal)
+        $(document).on('shown.bs.modal', '#venueModal, #editVenueModal', function() {
+            $('.plan-item').each(function() {
+                calculateTotal(this);
+            });
+        });
+
+        // Initialize totals for existing plan items on page load
+        $(document).ready(function() {
+            $('.plan-item').each(function() {
+                calculateTotal(this);
+            });
+        });
+    </script>
 
 </body>
 

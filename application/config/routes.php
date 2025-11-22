@@ -128,3 +128,16 @@ $route['StaffsalaryController/delete_salary_record/(:num)'] = 'StaffsalaryContro
 $route['api/staff']                = 'staff/all';
 $route['api/staff/(:num)']         = 'staff/one/$1';
 $route['api/staff/(:num)/active']  = 'staff/set_active/$1';   // POST
+
+// $route['api/member/register'] = 'MemberController/registerMember';
+// $route['api/member/update'] = 'MemberController/updateMember';
+
+
+$route['api/member/installments'] = 'MemberController/saveInstallments';
+$route['api/member/register'] = 'MemberController/registerMember';
+$route['api/member/update'] = 'MemberController/updateMember';
+$route['api/installment/save'] = 'MemberController/saveInstallment';
+
+$route['stud_attendance'] = 'stud_controller/index';
+$route['stud_controller/get_by_date'] = 'stud_controller/get_by_date';
+$route['stud_controller/save'] = 'stud_controller/save';
